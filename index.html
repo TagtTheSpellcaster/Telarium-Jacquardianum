@@ -1,0 +1,1571 @@
+<!--
+  Un progetto di Officina degli Enigmi
+  Telarium Jacquardianum
+  Copyright (C) 2026 Alessandro Valli
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+  Testi didattici: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+-->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Telarium Jacquardianum · Officina degli Enigmi</title>
+<style>
+:root{
+  --ink:#1b130d;--wood:#3b2817;--parch:#eadbb8;--brass:#c79a3a;--brass-d:#8a6420;
+  --copper:#b4642a;--verd:#3f7f70;--text:#2a1c10;--warp:#f2cf1d;--weft:#a8203a;--iron:#8d98a3;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--ink);color:#f0e2bf;
+  font-family:Georgia,"Palatino Linotype","Book Antiqua",Palatino,serif;
+  -webkit-text-size-adjust:100%;padding-bottom:64px;
+  background-image:
+    repeating-linear-gradient(45deg,rgba(199,154,58,.05) 0 2px,transparent 2px 16px),
+    repeating-linear-gradient(-45deg,rgba(199,154,58,.05) 0 2px,transparent 2px 16px);
+}
+.app{max-width:1320px;margin:0 auto;padding:10px}
+button{font:inherit}
+.top{position:relative;text-align:center;padding:10px 12px 8px;margin-bottom:8px}
+.top h1{margin:0;font-size:clamp(1.7rem,6vw,2.7rem);letter-spacing:.1em;font-variant:small-caps;color:var(--brass);text-shadow:0 2px 0 #000,0 0 18px rgba(199,154,58,.25)}
+.top .sub{margin:2px 0 0;font-style:italic;color:#d9c89a;font-size:clamp(.95rem,3vw,1.15rem)}
+#bSound{position:absolute;right:6px;top:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 10px}
+.tab{background:#2a1c10;color:var(--brass);border:1px solid var(--brass-d);border-radius:8px;
+  padding:8px 18px;min-height:44px;cursor:pointer;font-weight:bold;letter-spacing:.12em;text-transform:uppercase;font-size:.95rem}
+.tab:hover{background:#3a2814}
+.tab[aria-selected=true]{background:var(--brass);color:#2a1708;border-color:var(--brass)}
+.btn{background:#c79a3a;color:#2a1708;border:1px solid #c79a3a;border-radius:8px;
+  padding:8px 12px;min-height:44px;cursor:pointer;font-weight:bold;letter-spacing:.02em}
+.btn:hover{background:#d6aa48}
+.btn:active{background:#b38a30}
+.btn:focus-visible,.cell:focus-visible,.rn:focus-visible,.opt:focus-visible,.tab:focus-visible,.exb:focus-visible,.pk:focus-visible,.sp:focus-visible{outline:3px solid #fff3b0;outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:default;filter:none}
+.btn.sec{background:#e9d9ae;border-color:#8a6420;color:#2a1c10}
+.btn.sec:hover{background:#f1e4c0}
+.btn.on{background:#3f7f70;border-color:#3f7f70;color:#fff}
+.btn.sm{min-height:36px;padding:4px 9px;font-size:.9rem}
+[hidden]{display:none!important}
+.view[hidden]{display:none}
+.panel{background:linear-gradient(#efe1bd,#e2cf9f);color:var(--text);border:2px solid var(--brass-d);
+  border-radius:6px;padding:10px 12px;min-width:0;margin-bottom:10px;
+  box-shadow:inset 0 0 0 3px #f4e9cb,inset 0 0 0 4px var(--brass-d),0 3px 10px rgba(0,0,0,.5)}
+.panel h2{margin:0 0 6px;font-size:1rem;font-variant:small-caps;letter-spacing:.07em;border-bottom:1px solid var(--brass-d);padding-bottom:3px}
+.panel p{margin:.4em 0}
+/* navigatore esercizi */
+.exnav{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-end;justify-content:center}
+.exgrp{display:flex;flex-direction:column;gap:2px;align-items:center}
+.exgrp small{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#6b4a1c}
+.exrow{display:flex;gap:4px}
+.exb{position:relative;min-width:44px;height:44px;border:1px solid #8a6420;border-radius:8px;background:#f1e4c0;color:var(--text);cursor:pointer;font-weight:bold;font-size:1rem;padding:0 6px}
+.exb:hover{border-color:var(--copper)}
+.exb.cur{background:#c79a3a;border-color:#c79a3a;color:#2a1708}
+.exb.done::after{content:"✓";position:absolute;top:-6px;right:-4px;font-size:.78rem;line-height:1;background:var(--verd);color:#fff;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center}
+.exb.free{padding:0 12px;letter-spacing:.04em}
+.lvhead h2{border:0;margin:0 0 4px;font-size:1.3rem}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.pill{display:inline-block;font-size:.78rem;letter-spacing:.05em;padding:3px 9px;border-radius:12px;background:#6b4a1c;color:#fbeecb}
+.pill.g{background:var(--verd)}
+.pill.c{background:#7a3d1c}
+.lvtext{line-height:1.45}
+.goal{font-size:.95rem;font-weight:bold;color:#4a3414;border-left:4px solid var(--verd);padding:2px 8px;background:#f5ecce;border-radius:3px}
+.hint{margin-top:6px;padding:6px 8px;background:#f7efd4;border-left:4px solid var(--copper);border-radius:3px;font-size:.92rem}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.legendbox{margin-top:8px;padding:8px 10px;background:#f7efd4;border:1px solid #b09a5e;border-radius:4px;font-size:.92rem;line-height:1.45}
+.legendbox p{margin:.3em 0}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid #3a2a12}
+.sw.w{background:var(--warp)}.sw.f{background:var(--weft)}
+/* barra comandi */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.status{font-size:.95rem;font-weight:bold;min-width:12em;flex:1 1 12em}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg{display:inline-flex;border-radius:8px;overflow:hidden;border:1px solid #8a6420}
+.seg .btn{border-radius:0;border:0;box-shadow:none;border-right:1px solid #8a6420;padding:8px 10px}
+.seg .btn:last-child{border-right:0}
+.verdict{flex:1 1 100%;padding:10px;border-radius:6px;border:2px solid;font-weight:bold;line-height:1.4}
+.verdict[hidden]{display:none}
+.verdict.ok{background:#d9e8cf;border-color:#3f7f4a;color:#1d3a22}
+.verdict.ko{background:#f1d3cd;border-color:#9a3a2e;color:#4d1a14}
+.verdict .row-actions{font-weight:normal}
+.verdict .nb{font-weight:normal;margin-top:4px}
+/* spazio di lavoro */
+.grid{display:flex;flex-direction:column}
+.col{display:contents}
+#pChain{order:1}#pKeys{order:2}#pLoom{order:3}#pPrev{order:4}
+@media(min-width:1000px){
+  .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start;column-gap:10px}
+  .col{display:flex;flex-direction:column;min-width:0}
+  #pChain,#pKeys,#pLoom,#pPrev{order:0}
+}
+.ctools{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+.ctools label,.fcfg label{display:inline-flex;align-items:center;gap:6px;min-height:36px;font-size:.92rem}
+.ctools input[type=checkbox],.fcfg input[type=checkbox]{width:20px;height:20px}
+.fcfg{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:4px 0 6px;padding:6px 8px;background:#f5ecce;border:1px solid #b09a5e;border-radius:4px}
+.fcfg select{font:inherit;min-height:36px;padding:2px 6px;border-radius:4px;border:1px solid #6b5521;background:#fffaf0;color:var(--text)}
+.chainwrap{max-height:70vh;overflow:auto;padding:4px 2px}
+.crow{display:flex;align-items:center;gap:6px;margin:3px 0;padding:3px 6px;border-radius:4px;
+  background:linear-gradient(#f6ecce,#e8d6a6);border:1px solid #9b8346;width:max-content;max-width:none}
+.crow.cur{outline:3px solid var(--copper);outline-offset:0}
+.crow.sel{box-shadow:0 0 0 3px var(--verd)}
+.rn{min-width:30px;height:var(--cs,28px);border:1px solid #6b5521;border-radius:3px;background:#cdb77c;color:#2a1c10;font-size:.8rem;cursor:pointer;padding:0 3px}
+.crow.sel .rn{background:var(--verd);color:#fff}
+.cells{display:flex;gap:2px}
+.cell{width:var(--cs,28px);height:var(--cs,28px);padding:0;border-radius:3px;background:#e4d1a0;
+  border:1px solid #b09a5e;cursor:pointer;touch-action:pan-y;display:block;flex:none}
+.cell.h{background:radial-gradient(circle at 50% 50%,#120b06 0 34%,#2d2013 36% 46%,transparent 48%),#e4d1a0}
+.cell.fx{cursor:default}
+.ringnote{font-size:.85rem;color:#6b4a1c;margin:4px 0 0 4px}
+.info{font-size:.9rem;color:#4a3414;margin-top:4px}
+.navinfo{flex:1 1 100%;text-align:center;font-size:.85rem;color:#5b3d0c}
+/* tastiera di punzonatura */
+.kbd{background:#2a2d32;border:1px solid #15171a;border-radius:10px;padding:10px 8px 12px;overflow-x:auto;touch-action:manipulation}
+.kbd .kr{display:flex;gap:6px;margin:5px 0;width:max-content}
+.kbd .kr:nth-child(2){margin-left:16px}.kbd .kr:nth-child(3){margin-left:32px}.kbd .kr:nth-child(4){margin-left:48px}
+.pk{width:38px;height:38px;border-radius:50%;border:1px solid #8a8574;background:#e9e4d2;color:#1b1b1b;font-weight:bold;font-size:.82rem;cursor:pointer;
+  padding:0;position:relative;flex:none;-webkit-tap-highlight-color:transparent}
+.pk small{display:block;font-size:.55rem;font-weight:normal;color:#555;line-height:1;margin-top:-1px}
+.pk.on{background:#a8203a;border-color:#a8203a;color:#fff}
+.pk.on small{color:#f3d2d6}
+.pk.dis{opacity:.25;cursor:default}
+.pk.flash{outline:3px solid #fff3b0}
+.kctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kcap{color:#3b2a18;font-size:.85rem;margin:6px 0 0}
+/* telaio */
+#loom{width:100%;height:auto;display:block;border-radius:6px;background:#1c2127;margin:0 auto}
+#caption{min-height:3em;margin:6px 0 2px;font-size:.95rem;font-style:italic}
+/* anteprime */
+.figs{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.fig{display:flex;flex-direction:column;align-items:center;gap:4px}
+.fig figcaption{font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:#5b3d0c}
+canvas{display:block;border:2px solid #5b3d0c;border-radius:3px;background:#26190f;max-width:100%}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{background:#e8d7a8;border:3px solid transparent;border-radius:6px;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text)}
+.opt[aria-pressed=true]{border-color:var(--copper);box-shadow:0 0 0 2px var(--brass)}
+.opt b{font-size:.9rem}
+.small{font-size:.82rem;color:#5b3d0c}
+/* tutorial e storia */
+.tutgrid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:1000px){.tutgrid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}}
+.scenes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tutbox h2{font-size:1.25rem}
+.tutbox p,.tutbox li,.his p,.his li{line-height:1.5}
+.tutbox .quote{margin:8px 0;padding:8px 10px;background:#f7efd4;border-left:4px solid var(--copper);border-radius:3px}
+.partlist{padding-left:1.1em;margin:.4em 0}
+.partlist li{margin:2px 0;cursor:pointer}
+.partlist li.cur{font-weight:bold;color:#7a3d1c}
+.tcanvas{display:flex;justify-content:center;padding:8px;background:#1c2127;border-radius:6px}
+.his h2{font-size:1.25rem}
+.his h3{margin:14px 0 4px;font-size:1.05rem;color:#4a3414}
+.tl{list-style:none;padding:0;margin:8px 0;border-left:3px solid var(--brass-d)}
+.tl li{position:relative;margin:0 0 10px;padding:0 0 0 14px}
+.tl li::before{content:"";position:absolute;left:-9px;top:.5em;width:12px;height:12px;border-radius:50%;background:var(--brass);border:2px solid #5b3d0c}
+.tl b{color:#7a3d1c}
+.srcs{font-size:.85rem;color:#4a3414}
+.doubt{font-size:.85rem;color:#7a3d1c}
+/* finestre */
+.modal{position:fixed;inset:0;background:rgba(10,6,3,.82);display:flex;align-items:center;justify-content:center;z-index:100;padding:12px}
+.modal[hidden]{display:none}
+.mbox{max-width:780px;width:100%;max-height:calc(100vh - 70px);overflow:auto;background:linear-gradient(#efe1bd,#e2cf9f);color:var(--text);
+  border:3px solid var(--brass-d);border-radius:8px;padding:14px 18px;box-shadow:inset 0 0 0 3px #f4e9cb,0 8px 30px rgba(0,0,0,.7)}
+.mbox h2{margin:0 0 8px;font-variant:small-caps;letter-spacing:.08em}
+.mbox h3{margin:12px 0 4px;font-size:1rem}
+.mbox p,.mbox li{line-height:1.5}
+.mbox .close{float:right;margin-left:8px}
+/* piè di pagina */
+footer{position:fixed;left:0;right:0;bottom:0;min-height:36px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 10px;
+  padding:4px 14px;background:#120c07;border-top:2px solid var(--brass-d);color:var(--brass);font-size:clamp(8.5px,2.4vw,12px);
+  letter-spacing:.05em;line-height:1.25;z-index:50}
+footer span:last-child{margin-left:auto;text-align:right}
+@media(max-width:560px){.top h1{letter-spacing:.04em}#bSound{position:static;margin-top:6px}.tab{padding:8px 10px;letter-spacing:.06em;font-size:.85rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <header class="top">
+    <h1>Telarium Jacquardianum</h1>
+    <p class="sub">Come un telaio legge le schede perforate e tesse un disegno</p>
+    <button class="btn sec sm" id="bSound" type="button" aria-pressed="true">Suono: sì</button>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="Sezioni">
+    <button class="tab" id="tEx" type="button" role="tab" aria-selected="true">Esercizi</button>
+    <button class="tab" id="tTut" type="button" role="tab" aria-selected="false">Tutorial</button>
+    <button class="tab" id="tHis" type="button" role="tab" aria-selected="false">Storia</button>
+    <button class="tab" id="tHelp" type="button" aria-haspopup="dialog">Aiuto</button>
+  </nav>
+
+  <div class="view" id="vEx">
+    <section class="panel" id="pNav" aria-label="Elenco degli esercizi">
+      <div class="exnav" id="exnav"></div>
+    </section>
+    <section class="panel" id="pInfo" aria-labelledby="lvTitle">
+      <div class="lvhead"><h2 id="lvTitle">…</h2></div>
+      <div class="pills" id="pills"></div>
+      <p class="lvtext" id="lvText"></p>
+      <p class="goal" id="lvGoal"></p>
+      <div class="hint" id="hintBox" hidden></div>
+      <div class="legendbox" id="legendBox">
+        <p><span class="sw w"></span><b>Foro</b> = filo di ordito sollevato: il filo di trama (cremisi) passa sotto quello di ordito (giallo), quindi si vede il colore dell’ordito (giallo).</p>
+        <p><span class="sw f"></span><b>Casella piena</b> = filo di ordito abbassato: il filo di trama (cremisi) passa sopra quello di ordito (giallo), quindi si vede il colore della trama (cremisi).</p>
+      </div>
+      <div class="row-actions">
+        <button class="btn sec sm" id="bPrev" type="button">‹ Esercizio precedente</button>
+        <button class="btn sec sm" id="bHint" type="button">Suggerimento</button>
+        <button class="btn sec sm" id="bNext" type="button">Esercizio successivo ›</button>
+      </div>
+    </section>
+    <section class="panel toolbar" id="pCtrl" aria-label="Comandi">
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <div class="ctrl">
+        <span class="seg" role="group" aria-label="Velocità">
+          <button class="btn sec sm" id="spS" type="button" aria-pressed="false">Lenta</button>
+          <button class="btn sec sm" id="spN" type="button" aria-pressed="true">Normale</button>
+          <button class="btn sec sm" id="spF" type="button" aria-pressed="false">Veloce</button>
+        </span>
+        <button class="btn sec" id="bRewind" type="button">Riavvolgi</button>
+        <button class="btn" id="bStep" type="button">Passo</button>
+        <button class="btn" id="bPlay" type="button">Tessi</button>
+        <button class="btn" id="bCheck" type="button">Controlla</button>
+      </div>
+      <div class="verdict" id="verdict" role="status" aria-live="polite" hidden></div>
+    </section>
+    <main class="grid">
+      <div class="col">
+        <section class="panel" id="pChain" aria-labelledby="chainTitle">
+          <h2 id="chainTitle">Catena di schede</h2>
+          <div class="fcfg" id="fcfg" hidden>
+            <label>Fili d’ordito <select id="fW" aria-label="Numero di fili d’ordito"></select></label>
+            <label><input type="checkbox" id="fRing"> Anello</label>
+            <label id="fRowsLbl">Righe da tessere <select id="fRows" aria-label="Righe da tessere"></select></label>
+            <button class="btn sm sec" id="fClear" type="button">Svuota</button>
+            <button class="btn sm sec" id="fPng" type="button">Salva PNG</button>
+          </div>
+          <div class="ctools" id="ctools" hidden>
+            <button class="btn sm" id="bAdd" type="button">+ Scheda</button>
+            <button class="btn sm" id="bDup" type="button">Duplica</button>
+            <button class="btn sm sec" id="bUp" type="button">Su</button>
+            <button class="btn sm sec" id="bDown" type="button">Giù</button>
+            <button class="btn sm sec" id="bDel" type="button">Elimina</button>
+            <label id="symLbl" hidden><input type="checkbox" id="symBox"> Simmetria</label>
+          </div>
+          <div class="chainwrap" id="chainWrap"><div id="chain" role="group" aria-label="Schede"></div></div>
+          <div class="ringnote" id="ringNote" hidden>↻ dopo l’ultima scheda il telaio ricomincia dalla prima</div>
+          <div class="info" id="chainInfo"></div>
+        </section>
+        <section class="panel" id="pKeys" aria-labelledby="keysTitle" hidden>
+          <h2 id="keysTitle">Perforatrice a tastiera</h2>
+          <div class="kbd" id="kbd" role="group" aria-label="Tasti della perforatrice"></div>
+          <p class="kcap" id="kcap"></p>
+          <div class="kctl">
+            <button class="btn sm" id="kNext" type="button">Scheda successiva (Invio)</button>
+            <button class="btn sm sec" id="kPrev" type="button">Scheda precedente (Backspace)</button>
+            <button class="btn sm sec" id="kClr" type="button">Svuota la scheda</button>
+          </div>
+          <p class="small">Ogni tasto numerato corrisponde a un filo d’ordito (e a una posizione della scheda). Si può cliccare o toccare il tasto, oppure premere il tasto corrispondente sulla tastiera del computer: le quattro file sono 1–0, Q–P, A–L e Z–M, più i tasti di punteggiatura nelle file in basso. Premere di nuovo il tasto richiude il foro.</p>
+        </section>
+      </div>
+      <div class="col">
+        <section class="panel" id="pLoom" aria-labelledby="loomTitle">
+          <h2 id="loomTitle">Il telaio</h2>
+          <svg id="loom" viewBox="0 0 528 420" role="img" aria-label="Schema del telaio: la scheda, gli aghi, gli uncini, i fili d'ordito gialli e il tessuto"></svg>
+          <p id="caption" aria-live="polite"></p>
+        </section>
+        <section class="panel" id="pPrev" aria-label="Tessuti">
+          <h2 id="prevTitle">Tessuto</h2>
+          <div class="figs" id="figs"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="view" id="vTut" hidden></div>
+  <div class="view" id="vHis" hidden></div>
+</div>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox" id="mbox"></div>
+</div>
+
+<footer>
+  <span>OFFICINA DEGLI ENIGMI · Machina N° 020</span>
+  <span>BREVETTO MECCANICO 2.1 – 1894</span>
+</footer>
+
+<script>
+(function(){
+'use strict';
+/* ---------- utilità ---------- */
+const $=s=>document.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e;};
+const NS='http://www.w3.org/2000/svg';
+const sv=(t,a)=>{const e=document.createElementNS(NS,t);if(a)for(const k in a)e.setAttribute(k,a[k]);return e;};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mod=(a,n)=>((a%n)+n)%n;
+const P=(w,h,f)=>{const r=[];for(let y=0;y<h;y++){const q=[];for(let x=0;x<w;x++)q.push(!!f(x,y));r.push(q);}return r;};
+const rowKey=r=>r.map(b=>b?'1':'0').join('');
+const rowEq=(a,b)=>!!a&&!!b&&a.length===b.length&&a.every((v,i)=>v===b[i]);
+const reduceMotion=(()=>{try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}})();
+
+/* ---------- memoria locale (facoltativa) ---------- */
+const mem={};
+const store={
+  get(k,d){try{const v=window.localStorage.getItem(k);if(v!==null)return v;}catch(e){} return (k in mem)?mem[k]:d;},
+  set(k,v){mem[k]=String(v);try{window.localStorage.setItem(k,String(v));}catch(e){}}
+};
+let progress={};
+try{progress=JSON.parse(store.get('tj_prog','{}'))||{};}catch(e){progress={};}
+const saveProgress=()=>store.set('tj_prog',JSON.stringify(progress));
+
+/* ---------- audio sintetizzato (Web Audio) ---------- */
+let actx=null,muted=store.get('tj_snd','1')==='0',lastClick=0,quiet=false;
+function ac(){
+  if(muted||quiet)return null;
+  try{
+    if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;actx=new C();}
+    if(actx.state==='suspended')actx.resume();
+    return actx;
+  }catch(e){return null;}
+}
+function tone(f,d,type,v,when,slide){
+  const a=ac();if(!a)return;
+  try{
+    const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+    if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||.06,t+.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03);
+  }catch(e){}
+}
+function noise(d,v,when){
+  const a=ac();if(!a)return;
+  try{
+    const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),s=b.getChannelData(0);
+    for(let i=0;i<n;i++)s[i]=(Math.random()*2-1)*(1-i/n);
+    const src=a.createBufferSource(),g=a.createGain(),h=a.createBiquadFilter();
+    h.type='highpass';h.frequency.value=1800;g.gain.value=v||.04;
+    src.buffer=b;src.connect(h);h.connect(g);g.connect(a.destination);src.start(a.currentTime+(when||0));
+  }catch(e){}
+}
+const sfx={
+  punch(hole){const n=performance.now();if(n-lastClick<45)return;lastClick=n;tone(hole?560:380,.05,'square',.025);},
+  press(){tone(120,.14,'triangle',.09);},
+  needles(){tone(700,.04,'square',.02);tone(500,.04,'square',.02,.05);},
+  lift(){tone(180,.3,'sawtooth',.03,0,140);},
+  shuttle(){noise(.45,.035);},
+  done(){tone(520,.12,'triangle',.05);},
+  win(){[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.06,i*.11));},
+  lose(){tone(170,.3,'sawtooth',.04,0,-60);}
+};
+
+/* ---------- livelli ---------- */
+const PH=['Fase I · Leggere','Fase II · Perforare','Fase III · Ripetere','Fase IV · Maestro tessitore'];
+const PHS=['Leggere','Perforare','Ripetere','Maestro'];
+const LV=[
+ /* FASE I: leggere una catena già perforata e prevedere il tessuto */
+ {n:'Strisce verticali',ph:0,type:'read',fab:P(6,4,x=>x%4<2),
+  text:'Una scheda è una riga di tessuto. Ogni posizione della scheda corrisponde a un filo d’ordito: dove c’è un foro il filo viene sollevato e si vede il colore dell’ordito (giallo); dove la scheda è piena il filo resta abbassato e si vede il colore della trama (cremisi). Premi «Passo» per vedere come si tesse la prima riga, poi scegli il tessuto che uscirà.',
+  hint:'Tutte le schede hanno i fori nelle stesse posizioni: basta leggerne una.'},
+ {n:'Bande orizzontali',ph:0,type:'read',fab:P(8,6,(x,y)=>((y>>1)%2)===0),
+  text:'Una scheda tutta forata solleva ogni filo; una scheda senza fori li lascia tutti abbassati. La prima scheda tesse la prima riga, in alto. Quale tessuto uscirà dalla catena?',
+  hint:'Conta quante schede forate e quante piene si susseguono.'},
+ {n:'Scacchi',ph:0,type:'read',fab:P(8,8,(x,y)=>((x>>1)+(y>>1))%2===0),
+  text:'Qui i fori vanno a coppie e la disposizione cambia ogni due schede. Prevedi il disegno prima di tessere.',
+  hint:'Confronta la prima e la terza scheda: dove una ha i fori, l’altra è piena.'},
+ {n:'Rombo',ph:0,type:'read',fab:P(9,9,(x,y)=>Math.abs(x-4)+Math.abs(y-4)<=4),
+  text:'I fori si allargano scheda dopo scheda, poi si restringono. Che figura nasce?',
+  hint:'La prima e l’ultima scheda hanno un solo foro, al centro.'},
+ /* FASE II: perforare le schede per ottenere un motivo dato */
+ {n:'Strisce',ph:1,type:'punch',fab:P(8,4,x=>x%4<2),
+  text:'Ora perfori tu. Per ogni riga del campione, fora le posizioni in cui vedi il giallo: lì il filo deve salire. Tocca una casella per forare o richiudere; trascina per più caselle. Poi premi «Tessi».',
+  hint:'Giallo nel campione = foro nella scheda. Cremisi = scheda piena.'},
+ {n:'Gradini',ph:1,type:'punch',fab:P(8,8,(x,y)=>x<=y),
+  text:'Ogni riga del campione ha un filo sollevato in più della precedente. Perfora le otto schede.',
+  hint:'La prima scheda ha un foro, la seconda due, e così via fino all’ultima, tutta forata.'},
+ {n:'Croce',ph:1,type:'punch',fab:P(9,9,(x,y)=>Math.abs(x-4)<=1||Math.abs(y-4)<=1),
+  text:'Alcune righe del campione sono uguali, quindi anche le schede corrispondenti lo saranno. Osserva il disegno, poi perfora.',
+  hint:'Tre schede con tre fori al centro, tre schede tutte forate, ancora tre con tre fori al centro.'},
+ {n:'Rombo a contorno',ph:1,type:'punch',sym:true,fab:P(9,9,(x,y)=>{const d=Math.abs(x-4)+Math.abs(y-4);return d===4||d===0;}),
+  text:'Il disegno è simmetrico. Attiva «Simmetria»: ogni foro che fai viene ripetuto nella posizione speculare della scheda.',
+  hint:'Con la simmetria attiva basta forare metà di ogni scheda.'},
+ /* FASE III: anello di schede e riuso */
+ {n:'Scacchiera',ph:2,type:'loop',cap:4,fab:P(8,8,(x,y)=>(x+y)%2===0),
+  text:'Il tessuto è lungo 8 righe, ma le schede disponibili sono poche. La catena è un anello: dopo l’ultima scheda il telaio ricomincia dalla prima. Aggiungi le schede che servono con «+ Scheda».',
+  hint:'Se il disegno si ripete, l’anello deve contenere una sola ripetizione.'},
+ {n:'Scacchi doppi',ph:2,type:'loop',cap:6,fab:P(8,12,(x,y)=>((x>>1)+(y>>1))%2===0),
+  text:'La stessa scheda può comparire più volte nella catena. «Duplica» aggiunge in fondo una copia della scheda selezionata: si perfora una volta e si usa più volte. Meno schede diverse significa meno lavoro di perforazione.',
+  hint:'Righe uguali richiedono schede uguali: perfora una scheda e duplicala.'},
+ {n:'Rombi in fila',ph:2,type:'loop',cap:8,sym:true,fab:P(9,16,(x,y)=>Math.abs(x-4)<=4-Math.abs((y%8)-4)),
+  text:'Rombi in fila, uniti per le punte. Dalla punta alla parte larga e di nuovo alla punta: molte schede si ripetono. Riusa quelle già perforate e prova la simmetria.',
+  hint:'Dopo la scheda più larga le schede tornano in ordine inverso: duplicale partendo dalla più larga meno una.'},
+ {n:'Zig-zag',ph:2,type:'loop',cap:10,fab:P(12,16,(x,y)=>mod(x-[0,1,2,3,4,3,2,1][y%8],6)<2),
+  text:'Il motivo a zig-zag si ripete dopo poche righe. Trova quante schede formano l’anello e riusa quelle uguali.',
+  hint:'Conta quante righe passano prima che il disegno si riproponga identico.'},
+ /* FASE IV: livelli più impegnativi */
+ {n:'Cornice difettosa',ph:3,type:'fix',fab:P(10,10,(x,y)=>x===0||x===9||y===0||y===9||x===y||x+y===9),errs:[[2,4],[7,0]],
+  text:'Il perforatore ha sbagliato due schede. Tessi e confronta con il campione: le righe diverse vengono segnate in rosso. Correggi i fori.',
+  hint:'Nelle righe in rosso manca un foro oppure ce n’è uno di troppo.'},
+ {n:'Diagonali',ph:3,type:'loop',cap:6,fixedSlots:true,start:6,errs:[[1,3],[4,8]],fab:P(12,12,(x,y)=>mod(x-y,6)<3),
+  text:'Un anello di sei schede con due errori. Il disegno si ripete: confronta con il campione le righe segnate in rosso e correggi i fori.',
+  hint:'Ogni scheda è quella precedente spostata di una posizione.'},
+ {n:'Onda quadra',ph:3,type:'loop',cap:8,
+  fab:P(12,12,(x,y)=>{const u=x%6,v=y%6;return (v===1&&(u<=2||u===5))||((v===2||v===3)&&(u===2||u===5))||(v===4&&u>=2);}),
+  text:'Un’onda quadra attraversa il tessuto, ripetuta in due fasce. Individua il periodo dell’anello e le schede uguali.',
+  hint:'Alcune schede sono completamente piene: sono tutte la stessa scheda.'},
+ {n:'Rombi concentrici',ph:3,type:'loop',cap:12,sym:true,
+  fab:P(12,24,(x,y)=>{const d=Math.abs(x-5.5)+Math.abs((y%12)-5.5);return d<=2||(d>=5&&d<=6);}),
+  text:'Un damasco semplice, a rombi concentrici. Il disegno è simmetrico in orizzontale e in verticale: usa la simmetria dei fori e il riuso delle schede per tenere basso il numero di schede diverse.',
+  hint:'La metà inferiore di un rombo è specchiata rispetto a quella superiore: le sue schede sono copie in ordine inverso.'}
+];
+/* periodo e numero minimo di schede diverse, ricavati dal motivo */
+LV.forEach((lv,i)=>{
+  lv.id=i+1;lv.W=lv.fab[0].length;
+  const R=lv.fab.length;let p=R;
+  for(let q=1;q<=R;q++){let ok=true;for(let k=0;k<R;k++){if(!rowEq(lv.fab[k],lv.fab[k%q])){ok=false;break;}}if(ok){p=q;break;}}
+  lv.period=p;lv.par=new Set(lv.fab.map(rowKey)).size;
+});
+const NEX=LV.length;           /* 16 esercizi numerati; l'indice NEX è l'esercizio libero */
+LV.push({id:'L',n:'Esercizio libero',ph:4,type:'free',W:16});
+const DEMO={id:0,n:'Dimostrazione',ph:0,type:'read',W:6,fab:P(6,6,(x,y)=>Math.abs(x-2.5)+Math.abs(y-2.5)<=3)};
+
+/* ---------- stato ---------- */
+let li=0,lv=null,W=0,fab=[],cards=[],woven=[],sel=-1,fails=0,choice=-1,options=[],correctIdx=0,sym=false;
+let runTok=0,running=false,pendingEval=false,bad=[],demo=false,bare=false;
+let speedK=store.get('tj_speed','n');if(!/^[snf]$/.test(speedK))speedK='n';
+const SPEED={s:1.8,n:1,f:.3};
+const isFree=()=>lv&&lv.type==='free';
+const free={W:16,ring:false,rows:24};
+const FREE_MAXCARDS=64;
+const isRing=()=>lv.type==='loop'||(isFree()&&free.ring);
+const totalRows=()=>isFree()?(free.ring?free.rows:cards.length):fab.length;
+const cardFor=k=>isRing()?cards[k%cards.length]:cards[k];
+const distinct=()=>new Set(cards.map(rowKey)).size;
+const WARP_D='#a98a0c',WARP='#f2cf1d',WARP_L='#fff08a',WEFT='#a8203a',WEFT_L='#d9566b',EMPTY='#3a2a1a';
+
+/* ---------- opzioni per gli esercizi di lettura ---------- */
+const TAGS={
+  inv:'Hai letto i fori al contrario. Il foro solleva il filo, quindi dove c’è un foro si vede il giallo dell’ordito.',
+  flipV:'Hai invertito l’ordine delle schede. La prima scheda tesse la prima riga, quella in alto.',
+  flipH:'Hai specchiato il disegno da destra a sinistra. Ogni posizione della scheda è sempre lo stesso filo.',
+  shift:'Il disegno è spostato di un filo. Ogni posizione della scheda corrisponde a un solo filo, sempre lo stesso.',
+  rowinv:'Una riga è sbagliata. Controlla scheda per scheda dove sono i fori.'
+};
+function makeOptions(){
+  const R=fab.length,base=fab.map(rowKey).join('/');
+  const key=f=>f.map(rowKey).join('/');
+  const cand=[
+    {t:'inv',f:fab.map(r=>r.map(b=>!b))},
+    {t:'flipV',f:fab.slice().reverse().map(r=>r.slice())},
+    {t:'flipH',f:fab.map(r=>r.slice().reverse())},
+    {t:'shift',f:fab.map(r=>r.slice(1).concat([r[0]]))},
+    {t:'rowinv',f:fab.map((r,y)=>y===(R>>1)?r.map(b=>!b):r.slice())}
+  ];
+  const picked=[],seen=new Set([base]);
+  for(const c of cand){const k=key(c.f);if(!seen.has(k)){seen.add(k);picked.push(c);}if(picked.length===2)break;}
+  options=picked.slice();
+  correctIdx=(li*5+1)%3;
+  options.splice(Math.min(correctIdx,options.length),0,{t:'ok',f:fab.map(r=>r.slice())});
+  correctIdx=options.findIndex(o=>o.t==='ok');
+}
+
+/* ---------- disegno dei tessuti (canvas) ----------
+   Ogni casella mostra l'intreccio visto dall'alto: se il filo d'ordito è sollevato (foro) il filo giallo
+   passa sopra la trama e la trama cremisi si intravede ai lati; se è abbassato il filo cremisi passa sopra
+   l'ordito e il giallo si intravede sopra e sotto. Il giallo è sempre lo stesso giallo. */
+function drawFabric(cv,rows,w,cell,total,badRows){
+  if(!cv)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2),R=total||rows.length;
+  cv.width=Math.round(w*cell*dpr);cv.height=Math.round(R*cell*dpr);
+  cv.style.width=(w*cell)+'px';cv.style.height=(R*cell)+'px';
+  const g=cv.getContext('2d');if(!g)return;
+  g.setTransform(dpr,0,0,dpr,0,0);
+  g.fillStyle='#26190f';g.fillRect(0,0,w*cell,R*cell);
+  for(let y=0;y<rows.length;y++)for(let x=0;x<w;x++){
+    const px=x*cell,py=y*cell,up=rows[y][x];
+    if(cell<7){g.fillStyle=up?WARP:WEFT;g.fillRect(px,py,cell,cell);continue;}
+    const m=Math.max(1,Math.round(cell*.16));
+    if(up){
+      g.fillStyle=WEFT;g.fillRect(px,py,cell,cell);                       /* trama sotto */
+      g.fillStyle='rgba(0,0,0,.45)';g.fillRect(px+cell-m,py,m,cell);       /* ombra del filo sopra */
+      g.fillStyle=WARP;g.fillRect(px+m,py,cell-2*m,cell);                  /* ordito sopra */
+      g.fillStyle=WARP_L;g.fillRect(px+m+Math.round((cell-2*m)*.2),py,Math.max(1,Math.round((cell-2*m)*.2)),cell);
+      g.fillStyle='rgba(90,60,0,.55)';g.fillRect(px+m,py,1,cell);g.fillRect(px+cell-m-1,py,1,cell);
+    }else{
+      g.fillStyle=WARP;g.fillRect(px,py,cell,cell);                        /* ordito sotto */
+      g.fillStyle='rgba(0,0,0,.45)';g.fillRect(px,py+cell-m,cell,m);
+      g.fillStyle=WEFT;g.fillRect(px,py+m,cell,cell-2*m);                  /* trama sopra */
+      g.fillStyle=WEFT_L;g.fillRect(px,py+m+Math.round((cell-2*m)*.2),cell,Math.max(1,Math.round((cell-2*m)*.2)));
+      g.fillStyle='rgba(30,0,8,.6)';g.fillRect(px,py+m,cell,1);g.fillRect(px,py+cell-m-1,cell,1);
+    }
+  }
+  if(rows.length<R){g.fillStyle='rgba(255,255,255,.06)';for(let y=rows.length;y<R;y++)g.fillRect(0,y*cell+cell-1,w*cell,1);}
+  if(badRows&&badRows.length)badRows.forEach(y=>{
+    g.fillStyle='rgba(230,50,40,.35)';g.fillRect(0,y*cell,w*cell,cell);
+    g.strokeStyle='#ff5a48';g.lineWidth=2;g.strokeRect(1,y*cell+1,w*cell-2,cell-2);
+  });
+}
+let FG={};           /* riferimenti ai canvas dei tessuti */
+let SZ={cs:28,ps:14,os:10};
+function sizes(){
+  const pw=Math.max(240,($('#pPrev').clientWidth||600)-34);
+  const cw=Math.max(240,($('#chainWrap').clientWidth||500)-62);
+  const R=Math.max(1,totalRows());
+  if(isFree()){
+    SZ={cs:clamp(Math.floor(cw/W)-2,20,34),ps:clamp(Math.min(Math.floor((pw-12)/W),Math.floor(420/R)),4,20),os:10};
+  }else SZ={
+    cs:clamp(Math.floor(cw/W)-2,18,34),
+    ps:clamp(Math.min(Math.floor((pw/2-16)/W),Math.floor(400/R)),5,24),
+    os:clamp(Math.floor((pw/3-34)/W),5,16)
+  };
+}
+function renderFigs(){
+  const box=$('#figs');box.innerHTML='';FG={opts:[]};
+  const mk=(cap,small)=>{
+    const f=el('figure','fig');f.style.margin='0';
+    const c=document.createElement('canvas');f.appendChild(c);
+    f.appendChild(el('figcaption','',cap));
+    let s=null;
+    if(small){s=document.createElement('canvas');s.style.borderWidth='1px';f.appendChild(s);f.appendChild(el('figcaption','','da lontano'));}
+    return {f,c,s};
+  };
+  if(lv.type==='read'){
+    $('#prevTitle').textContent='Quale tessuto uscirà?';
+    const wrap=el('div','opts');wrap.setAttribute('role','radiogroup');wrap.setAttribute('aria-label','Tessuti possibili');
+    options.forEach((o,i)=>{
+      const b=el('button','opt');b.type='button';b.setAttribute('aria-pressed',String(choice===i));
+      b.dataset.i=i;b.setAttribute('aria-label','Tessuto '+String.fromCharCode(65+i));
+      const c=document.createElement('canvas');b.appendChild(c);b.appendChild(el('b','',String.fromCharCode(65+i)));
+      wrap.appendChild(b);FG.opts.push(c);
+    });
+    box.appendChild(wrap);
+    const m=mk('Tessuto prodotto',true);FG.W=m.c;FG.Ws=m.s;box.appendChild(m.f);
+  }else if(isFree()){
+    $('#prevTitle').textContent='Tessuto';
+    const b=mk('Tessuto prodotto',false);FG.W=b.c;box.appendChild(b.f);
+  }else{
+    $('#prevTitle').textContent='Campione e tessuto';
+    const a=mk('Campione',true),b=mk('Tessuto prodotto',true);
+    FG.T=a.c;FG.Ts=a.s;FG.W=b.c;FG.Ws=b.s;box.appendChild(a.f);box.appendChild(b.f);
+  }
+}
+function drawFigs(){
+  if(demo)return;
+  const R=totalRows();
+  if(lv.type==='read'){
+    options.forEach((o,i)=>drawFabric(FG.opts[i],o.f,W,SZ.os,R));
+    drawFabric(FG.W,woven,W,SZ.ps,R);
+  }else if(isFree()){
+    sizes();drawFabric(FG.W,woven,W,SZ.ps,R);
+  }else{
+    drawFabric(FG.T,fab,W,SZ.ps,R);
+    drawFabric(FG.W,woven,W,SZ.ps,R,bad);
+  }
+  if(FG.Ts)drawFabric(FG.Ts,fab,W,3,R);
+  if(FG.Ws)drawFabric(FG.Ws,woven,W,3,R);
+}
+
+/* ---------- schema del telaio (SVG) ---------- */
+const LM={X0:58,CW:40,VH:420,Yc0:8,Yc1:42,CH:34,YN:80,YH:134,YBar:150,LIFT:26,YB:200,YT:206,YW:292,YF:330,SH:24};
+const BANDS={scheda:[0,80],aghi:[62,106],uncini:[130,150],barra:[146,160],funi:[148,208],ordito:[206,330],trama:[280,306],tessuto:[330,408]};
+const IRON={needle:'#aab3bd',needleOn:'#e3eaf1',off:'#59636e',hook:'#7d8995',hookOn:'#b3c2d2',bar:'#7b8794',cord:'#9aa0a6'};
+let LR=null;
+const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+function tween(ms,fn){
+  return new Promise(res=>{
+    const tok=runTok,t0=performance.now();
+    if(ms<=0){fn(1);res(true);return;}
+    const f=now=>{
+      if(tok!==runTok){res(false);return;}
+      const u=(now-t0)/ms;
+      if(u>=1){fn(1);res(true);return;}
+      fn(u);requestAnimationFrame(f);
+    };
+    fn(0);requestAnimationFrame(f);
+  });
+}
+const cap=t=>{const e=$('#caption');if(e)e.textContent=t;};
+function cwFor(n){return n<=12?40:n<=16?36:n<=24?26:n<=32?20:16;}
+function buildLoom(){
+  const svg=$('#loom');svg.innerHTML='';
+  LM.CW=cwFor(W);
+  const X0=LM.X0,CW=LM.CW,VW=X0+W*CW+16;
+  svg.setAttribute('viewBox','0 0 '+VW+' '+LM.VH);svg.style.maxWidth=Math.round(VW*1.3)+'px';
+  svg.appendChild(sv('rect',{x:0,y:0,width:VW,height:LM.VH,rx:8,fill:'#1c2127'}));
+  [X0-9,X0+W*CW+9].forEach(x=>svg.appendChild(sv('rect',{x:x-3,y:100,width:6,height:232,fill:'#4d5762',rx:2})));
+  const lab=(t,y)=>{const e=sv('text',{x:6,y:y,'font-size':14,fill:'#c9d1d9','font-family':'Georgia,serif'});e.textContent=t;svg.appendChild(e);};
+  lab('scheda',22);lab('aghi',96);lab('uncini',130);lab('barra',166);lab('funi',186);lab('ordito',250);lab('trama',296);lab('tessuto',370);
+  const gCard=sv('g'),gNd=sv('g'),gBar=sv('g'),gLift=sv('g'),gWB=sv('g'),gTh=sv('g'),gWF=sv('g'),gReed=sv('g'),gSh=sv('g'),gStrip=sv('g'),gHl=sv('g');
+  [gCard,gNd,gBar,gLift,gWB,gTh,gWF,gReed,gSh,gStrip,gHl].forEach(g=>svg.appendChild(g));
+  const holes=sv('g');
+  const cardNum=sv('text',{x:6,y:LM.CH-3,'font-size':14,fill:'#c9d1d9','font-family':'Georgia,serif'});
+  gCard.appendChild(sv('rect',{x:X0,y:0,width:W*CW,height:LM.CH,rx:3,fill:'#efe0b8',stroke:'#8a7340','stroke-width':2}));
+  gCard.appendChild(holes);gCard.appendChild(cardNum);
+  const bar=sv('rect',{x:X0-6,y:LM.YBar,width:W*CW+12,height:8,rx:2,fill:IRON.bar,stroke:'#2b3138'});gBar.appendChild(bar);
+  const cols=[],nw=Math.max(3,Math.min(6,CW*.15)),hw=Math.min(14,CW-6),br=Math.min(6,CW/2-3);
+  for(let i=0;i<W;i++){
+    const x=X0+i*CW+CW/2;
+    const needle=sv('rect',{x:x-nw/2,y:LM.YN,width:nw,height:24,fill:IRON.needle,stroke:'#2b3138','stroke-width':1});gNd.appendChild(needle);
+    const gl=sv('g');
+    const cord=sv('line',{x1:x,y1:LM.YH+14,x2:x,y2:LM.YB-6,stroke:IRON.cord,'stroke-width':1.5});
+    const hook=sv('rect',{x:x-hw/2,y:LM.YH,width:hw,height:14,rx:3,fill:IRON.hook,stroke:'#2b3138'});
+    const bead=sv('circle',{cx:x,cy:LM.YB,r:br,fill:'#59636e',stroke:'#2b3138'});
+    gl.appendChild(cord);gl.appendChild(hook);gl.appendChild(bead);gLift.appendChild(gl);
+    const tsh=sv('line',{x1:x+2.5,y1:LM.YT,x2:x+2.5,y2:LM.YF,stroke:'rgba(0,0,0,.5)','stroke-width':4});gTh.appendChild(tsh);
+    const thread=sv('line',{x1:x,y1:LM.YT,x2:x,y2:LM.YF,stroke:WARP_D,'stroke-width':4});gTh.appendChild(thread);
+    const wb=sv('rect',{x:x-CW/2+2,y:LM.YW-3,width:CW-4,height:6,rx:2,fill:WEFT,visibility:'hidden'});gWB.appendChild(wb);
+    const wfs=sv('rect',{x:x-CW/2+2,y:LM.YW-1,width:CW-4,height:6,rx:2,fill:'rgba(0,0,0,.55)',visibility:'hidden'});gWF.appendChild(wfs);
+    const wf=sv('rect',{x:x-CW/2+2,y:LM.YW-3,width:CW-4,height:6,rx:2,fill:WEFT,stroke:'#4a0a16','stroke-width':.8,visibility:'hidden'});gWF.appendChild(wf);
+    cols.push({x,needle,gl,hook,thread,tsh,wb,wf,wfs,pass:false});
+  }
+  const reed=sv('rect',{x:X0-8,y:LM.YW-18,width:W*CW+16,height:7,rx:2,fill:IRON.bar,stroke:'#2b3138',visibility:'hidden'});gReed.appendChild(reed);
+  const shuttle=sv('polygon',{fill:'#b4642a',stroke:'#5b3d0c','stroke-width':1.5,visibility:'hidden'});gSh.appendChild(shuttle);
+  gStrip.appendChild(sv('rect',{x:X0-4,y:LM.YF-2,width:W*CW+8,height:4,fill:'#4d5762'}));
+  const strip=[];
+  for(let r=0;r<3;r++){
+    const rr=[];
+    for(let i=0;i<W;i++){const c=sv('rect',{x:X0+i*CW+1,y:LM.YF+6+r*LM.SH,width:CW-2,height:LM.SH-2,rx:3,fill:EMPTY});gStrip.appendChild(c);rr.push(c);}
+    strip.push(rr);
+  }
+  const hl=sv('rect',{x:2,y:0,width:VW-4,height:10,rx:5,fill:'rgba(255,255,255,.12)',stroke:'#fff3b0','stroke-width':2.5,visibility:'hidden','pointer-events':'none'});gHl.appendChild(hl);
+  LR={svg,cols,gCard,gNd,gBar,holes,cardNum,bar,reed,shuttle,strip,hl,VW};
+}
+function hlBand(k){
+  if(!LR)return;
+  if(!k||!BANDS[k]){LR.hl.setAttribute('visibility','hidden');return;}
+  const b=BANDS[k];LR.hl.setAttribute('y',b[0]);LR.hl.setAttribute('height',b[1]-b[0]);LR.hl.setAttribute('visibility','visible');
+}
+function setBare(v){
+  bare=v;if(!LR)return;
+  [LR.gCard,LR.gNd,LR.gBar].forEach(g=>g.setAttribute('visibility',v?'hidden':'visible'));
+  LR.cols.forEach(c=>c.hook.setAttribute('visibility',v?'hidden':'visible'));
+}
+const setCardY=y=>LR.gCard.setAttribute('transform','translate(0,'+y+')');
+function showCard(k){
+  LR.holes.innerHTML='';
+  if(bare||k===null||k===undefined||k>=totalRows()){LR.gCard.setAttribute('visibility','hidden');return;}
+  LR.gCard.setAttribute('visibility','visible');
+  const rx=Math.min(11,LM.CW*.3);
+  cardFor(k).forEach((b,i)=>{if(b)LR.holes.appendChild(sv('ellipse',{cx:LR.cols[i].x,cy:LM.CH/2,rx:rx,ry:10,fill:'#150e08'}));});
+  LR.cardNum.textContent='n. '+((isRing()?k%cards.length:k)+1);
+  setCardY(LM.Yc0);
+}
+function restLoom(){
+  LR.cols.forEach(c=>{
+    c.needle.setAttribute('y',LM.YN);c.needle.setAttribute('height',24);c.needle.setAttribute('fill',IRON.needle);
+    c.gl.setAttribute('transform','translate(0,0)');c.hook.setAttribute('fill',IRON.hook);
+    c.thread.setAttribute('y1',LM.YT);c.tsh.setAttribute('y1',LM.YT);c.thread.setAttribute('stroke',WARP_D);
+    [c.wb,c.wf,c.wfs].forEach(e=>e.setAttribute('visibility','hidden'));
+    [c.wb,c.wf].forEach(e=>e.setAttribute('y',LM.YW-3));c.wfs.setAttribute('y',LM.YW-1);c.pass=false;
+  });
+  LR.bar.setAttribute('y',LM.YBar);LR.shuttle.setAttribute('visibility','hidden');LR.reed.setAttribute('visibility','hidden');
+  if(!bare)setCardY(LM.Yc0);
+}
+function syncStrip(){
+  const last=woven.slice(-3);
+  for(let r=0;r<3;r++){
+    const src=last[last.length-3+r];
+    LR.strip[r].forEach((c,i)=>c.setAttribute('fill',src?(src[i]?WARP:WEFT):EMPTY));
+  }
+}
+function showNext(){showCard(woven.length<totalRows()?woven.length:null);}
+function needleAt(u,row){
+  row.forEach((b,i)=>{
+    const c=LR.cols[i];
+    if(b){
+      c.needle.setAttribute('y',LM.YN-18*u);c.needle.setAttribute('height',24+18*u);
+      c.needle.setAttribute('fill',u>.5?IRON.needleOn:IRON.needle);c.hook.setAttribute('fill',u>.5?IRON.hookOn:IRON.hook);
+    }else{
+      c.needle.setAttribute('y',LM.YN+12*u);c.needle.setAttribute('height',24-12*u);
+      c.needle.setAttribute('fill',u>.5?IRON.off:IRON.needle);c.hook.setAttribute('fill',u>.5?IRON.off:IRON.hook);
+      c.gl.setAttribute('transform','translate('+(9*u)+',0)');
+    }
+  });
+}
+function mixC(a,b,t){const h=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16));const A=h(a),B=h(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';}
+function liftAt(l,row){
+  row.forEach((b,i)=>{
+    const c=LR.cols[i],dy=b?-LM.LIFT*l:0,dx=(b||bare)?0:9;
+    c.gl.setAttribute('transform','translate('+dx+','+dy+')');
+    c.thread.setAttribute('y1',LM.YT+dy);c.tsh.setAttribute('y1',LM.YT+dy);c.thread.setAttribute('stroke',b?mixC(WARP_D,WARP,l):WARP_D);
+  });
+  LR.bar.setAttribute('y',LM.YBar-LM.LIFT*l);
+}
+function shuttleAt(u,row){
+  const sx=LM.X0-26+u*(W*LM.CW+52),y=LM.YW;
+  LR.shuttle.setAttribute('visibility','visible');
+  LR.shuttle.setAttribute('points',(sx-18)+','+(y-8)+' '+(sx+10)+','+(y-8)+' '+(sx+22)+','+y+' '+(sx+10)+','+(y+8)+' '+(sx-18)+','+(y+8));
+  LR.cols.forEach((c,i)=>{
+    if(!c.pass&&sx>=c.x){
+      c.pass=true;
+      if(row[i])c.wb.setAttribute('visibility','visible');
+      else{c.wf.setAttribute('visibility','visible');c.wfs.setAttribute('visibility','visible');}
+    }
+  });
+}
+function beatAt(u,row){
+  const y=LM.YW+(LM.YF-9-LM.YW)*u;
+  LR.reed.setAttribute('visibility','visible');LR.reed.setAttribute('y',y-16);
+  LR.cols.forEach(c=>{c.wb.setAttribute('y',y-3);c.wf.setAttribute('y',y-3);c.wfs.setAttribute('y',y-1);});
+}
+function markCur(idx){document.querySelectorAll('#chain .crow').forEach(r=>r.classList.toggle('cur',+r.dataset.i===idx));}
+
+/* ---------- animazione di una riga ---------- */
+async function animateRow(row,k){
+  const tok=runTok,S=SPEED[speedK]*(reduceMotion?.5:1),alive=()=>tok===runTok;
+  const idx=isRing()?k%cards.length:k;
+  markCur(idx);restLoom();showCard(k);
+  const prev=woven.slice(-2);
+  for(let r=0;r<3;r++){const src=r<2?prev[prev.length-2+r]:null;LR.strip[r].forEach((c,i)=>c.setAttribute('fill',src?(src[i]?WARP:WEFT):EMPTY));}
+  if(!bare){
+    cap('1 · La scheda n. '+(idx+1)+' si appoggia sugli aghi.');sfx.press();
+    if(!await tween(260*S,u=>setCardY(LM.Yc0+(LM.Yc1-LM.Yc0)*ease(u)))||!alive())return false;
+    cap('2 · Dove c’è un foro l’ago passa e resta agganciato all’uncino; dove la scheda è piena l’ago viene respinto e stacca l’uncino.');sfx.needles();
+    if(!await tween(300*S,u=>needleAt(ease(u),row))||!alive())return false;
+    cap('3 · La barra sale e porta con sé gli uncini rimasti agganciati: foro = filo di ordito sollevato.');sfx.lift();
+  }else{cap('1 · Il telaio solleva alcuni fili d’ordito: si apre il «passo».');sfx.lift();}
+  if(!await tween(400*S,u=>liftAt(ease(u),row))||!alive())return false;
+  cap((bare?'2':'4')+' · La navetta passa nel passo: sotto i fili sollevati, sopra quelli abbassati, e lascia il filo di trama.');sfx.shuttle();
+  if(!await tween(600*S,u=>shuttleAt(u,row))||!alive())return false;
+  cap((bare?'3':'5')+' · Il pettine (battente) spinge la trama contro il tessuto già fatto.');sfx.press();
+  if(!await tween(260*S,u=>beatAt(ease(u),row))||!alive())return false;
+  LR.strip[2].forEach((c,i)=>c.setAttribute('fill',row[i]?WARP:WEFT));
+  cap('Riga '+(k+1)+' completata. '+(bare?'Il passo si richiude.':'La scheda si ritira e la barra scende.'));
+  if(!await tween(340*S,u=>{
+    const e=ease(u);liftAt(1-e,row);if(!bare)needleAt(1-e,row);
+    if(!bare)setCardY(LM.Yc1-(LM.Yc1-LM.Yc0)*e);
+    if(u>.2){LR.shuttle.setAttribute('visibility','hidden');LR.reed.setAttribute('visibility','hidden');
+      LR.cols.forEach(c=>{[c.wb,c.wf,c.wfs].forEach(e2=>e2.setAttribute('visibility','hidden'));});}
+  })||!alive())return false;
+  woven.push(row.slice());
+  restLoom();syncStrip();showNext();markCur(-1);drawFigs();updateStatus();sfx.done();
+  return true;
+}
+
+/* ---------- controllo dell'esecuzione ---------- */
+function setRunUI(){
+  $('#bPlay').textContent=running?'Ferma':'Tessi';
+  $('#bStep').disabled=running;
+  const bc=$('#bCheck');if(bc)bc.disabled=running;
+}
+function cancelRun(){
+  runTok++;running=false;
+  if(LR){restLoom();syncStrip();showNext();markCur(-1);}
+  setRunUI();
+}
+async function stepOne(){
+  if(!running&&isFree()&&woven.length>=totalRows())rewind();
+  if(running||woven.length>=totalRows()||!cards.length)return;
+  running=true;setRunUI();const tok=runTok;
+  const ok=await animateRow(cardFor(woven.length),woven.length);
+  if(tok!==runTok)return;
+  running=false;setRunUI();
+  if(ok&&woven.length>=totalRows())afterWeave();
+}
+async function playAll(){
+  if(running){cancelRun();cap('Telaio fermo.');return;}
+  if(!cards.length)return;
+  if(woven.length>=totalRows())rewind();
+  running=true;setRunUI();const tok=runTok;
+  while(woven.length<totalRows()){
+    const ok=await animateRow(cardFor(woven.length),woven.length);
+    if(!ok||tok!==runTok)return;
+  }
+  running=false;setRunUI();afterWeave();
+}
+function afterWeave(){
+  if(demo||isFree())return;
+  if(lv.type==='read'){if(pendingEval){pendingEval=false;evaluate();}}
+  else evaluate();
+}
+function weaveInstant(){
+  cancelRun();woven=[];
+  for(let k=0;k<totalRows();k++)woven.push(cardFor(k).slice());
+  syncStrip();showNext();drawFigs();updateStatus();
+}
+function rewind(){
+  cancelRun();woven=[];bad=[];pendingEval=false;hideVerdict();
+  if(LR){restLoom();syncStrip();showNext();}
+  markCur(-1);drawFigs();cap('');updateStatus();
+}
+function invalidate(){
+  if(isFree()){weaveInstant();return;}
+  if(woven.length||running||bad.length||!$('#verdict').hidden)rewind();
+  else{if(LR)showNext();updateStatus();}
+}
+
+/* ---------- verifica e verdetto ---------- */
+const doneCount=()=>LV.filter(l=>l.type!=='free'&&(progress[l.id]||0)>=1).length;
+function showVerdict(ok,html){
+  const v=$('#verdict');v.hidden=false;v.className='verdict '+(ok?'ok':'ko');v.innerHTML=html;
+  const nx=v.querySelector('[data-act=next]');
+  if(nx)nx.addEventListener('click',()=>{if(li<NEX)loadLevel(li+1);});
+}
+function hideVerdict(){const v=$('#verdict');v.hidden=true;v.innerHTML='';}
+function evaluate(){
+  bad=[];let ok,msg='';
+  if(lv.type==='read'){
+    ok=choice===correctIdx;
+    if(!ok)msg=TAGS[options[choice].t]||'';
+  }else{
+    for(let y=0;y<fab.length;y++)if(!rowEq(woven[y],fab[y]))bad.push(y);
+    ok=bad.length===0&&woven.length===fab.length;
+    if(!ok)msg='Righe diverse dal campione: '+bad.map(y=>y+1).join(', ')+'. Sono segnate in rosso nel tessuto prodotto.';
+  }
+  drawFigs();
+  if(ok){
+    let eco=true,extra='';
+    if(lv.type==='loop'&&!lv.fixedSlots){
+      const d=distinct();eco=d<=lv.par;
+      extra='<div class="nb">Schede in catena: '+cards.length+' · schede diverse: '+d+'. '+(eco?'È il numero minimo di schede diverse per questo disegno.':'Questo disegno si può ottenere con '+lv.par+' schede diverse: puoi riprovare con meno schede da perforare.')+'</div>';
+    }
+    progress[lv.id]=Math.max(progress[lv.id]||0,eco?2:1);saveProgress();renderNav();sfx.win();
+    const last=li===NEX-1;
+    const fin=last?'<p class="nb">Hai completato i 16 esercizi. Nel Settecento e nell’Ottocento le schede perforate servirono prima a comandare i telai; poi Babbage le propose per comandare una macchina da calcolo, la Macchina analitica. Nell’esercizio libero puoi comporre disegni tuoi, anche con la perforatrice a tastiera.</p>':'';
+    showVerdict(true,'<div>✓ '+(lv.type==='read'?'Esatto: il tessuto è quello che avevi scelto.':'Tessuto riuscito: coincide con il campione.')+'</div>'+extra+fin+
+      '<div class="row-actions"><button class="btn sm" data-act="next" type="button">'+(last?'Vai all’esercizio libero ›':'Esercizio successivo ›')+'</button></div>');
+  }else{
+    fails++;sfx.lose();
+    showVerdict(false,'<div>Non corrisponde.</div><div class="nb">'+msg+'</div>'+
+      (lv.type==='read'?'<div class="nb">Scegli un altro tessuto e premi «Conferma».</div>':'<div class="nb">Correggi le schede e premi di nuovo «Tessi» o «Controlla».</div>'));
+  }
+}
+
+/* ---------- navigazione e pannello informazioni ---------- */
+function renderNav(){
+  const box=$('#exnav');box.innerHTML='';
+  PH.forEach((p,k)=>{
+    const g=el('div','exgrp');g.appendChild(el('small','','Fase '+['I','II','III','IV'][k]+' · '+PHS[k]));
+    const r=el('div','exrow');
+    LV.forEach((l,i)=>{
+      if(l.type==='free'||l.ph!==k)return;
+      const b=el('button','exb'+(i===li?' cur':'')+((progress[l.id]||0)>=1?' done':''),String(l.id));
+      b.type='button';b.dataset.ex=i;
+      b.setAttribute('aria-label','Esercizio '+l.id+': '+l.n+((progress[l.id]||0)>=1?' (completato)':''));
+      if(i===li)b.setAttribute('aria-current','true');
+      r.appendChild(b);
+    });
+    g.appendChild(r);box.appendChild(g);
+  });
+  const g=el('div','exgrp');g.appendChild(el('small','','Libero'));
+  const r=el('div','exrow'),b=el('button','exb free'+(isFree()?' cur':''),'Esercizio libero');b.type='button';b.dataset.ex=NEX;
+  if(isFree())b.setAttribute('aria-current','true');
+  r.appendChild(b);g.appendChild(r);box.appendChild(g);
+  box.appendChild(el('div','navinfo','Esercizi completati: '+doneCount()+' su '+NEX+' · tutti gli esercizi sono sempre accessibili'));
+}
+function renderInfo(){
+  const P=$('#pills');P.innerHTML='';
+  const pill=(t,c)=>P.appendChild(el('span','pill'+(c?' '+c:''),t));
+  if(isFree()){
+    $('#lvTitle').textContent='Esercizio libero';
+    pill('Nessun campione','g');pill(W+' fili d’ordito');pill('fino a '+FREE_MAXCARDS+' schede');
+    $('#lvText').textContent='Qui non c’è un disegno da copiare: componi tu le schede e guarda il tessuto che nasce. Puoi forare con il mouse o con il dito sulla catena di schede, oppure con la perforatrice a tastiera: tocca o clicca i tasti numerati, o premi i tasti del computer. Il tessuto si aggiorna subito; «Tessi» lo mostra riga per riga sul telaio.';
+    $('#lvGoal').textContent='Obiettivo: nessuno, sperimenta. Prova disegni simmetrici, ripetizioni con l’anello e schede duplicate.';
+  }else{
+    $('#lvTitle').textContent='Esercizio '+lv.id+' · '+lv.n;
+    pill('Esercizio '+lv.id+' di '+NEX);pill(PH[lv.ph],'g');pill(W+' fili · '+fab.length+' righe');
+    if(lv.type==='loop'&&!lv.fixedSlots){pill('anello: al massimo '+lv.cap+' schede','c');}
+    if(lv.sym)pill('simmetria disponibile');
+    $('#lvText').textContent=lv.text;
+    let g='';
+    if(lv.type==='read')g='Obiettivo: prevedere quale dei tre tessuti uscirà da questa catena di schede, scegliere e premere «Conferma».';
+    else if(lv.type==='punch')g='Obiettivo: perforare le schede in modo che il tessuto prodotto sia uguale al campione, poi premere «Tessi» o «Controlla».';
+    else if(lv.type==='fix')g='Obiettivo: trovare e correggere le schede sbagliate, finché il tessuto coincide con il campione.';
+    else if(lv.fixedSlots)g='Obiettivo: l’anello è di '+cards.length+' schede e non cambia: correggi i fori sbagliati finché il tessuto coincide con il campione.';
+    else g='Obiettivo: riprodurre il campione con un anello di al massimo '+lv.cap+' schede. Facoltativo: usare solo '+lv.par+' schede diverse, il minimo possibile (meno schede da perforare).';
+    $('#lvGoal').textContent=g;
+  }
+  $('#hintBox').hidden=true;
+  $('#bPrev').disabled=li===0;$('#bNext').disabled=li===NEX;
+}
+function updateStatus(){
+  if(demo||!lv)return;
+  const R=totalRows();let t;
+  if(isFree())t='Schede: '+cards.length+' · righe di tessuto: '+R+' · tessute sul telaio: '+woven.length;
+  else t='Righe tessute: '+woven.length+' di '+R+' · schede: '+cards.length;
+  $('#status').textContent=t;
+}
+
+/* ---------- catena di schede ---------- */
+const capN=()=>isFree()?FREE_MAXCARDS:lv.cap;
+const isSlot=()=>isFree()||(lv.type==='loop'&&!lv.fixedSlots);
+const cellLabel=(i,j)=>'Scheda '+(i+1)+', filo '+(j+1)+': '+(cards[i][j]?'foro':'pieno');
+function markSel(){document.querySelectorAll('#chain .crow').forEach(r=>r.classList.toggle('sel',+r.dataset.i===sel));updateTools();kbdSync();}
+function updateChainInfo(){
+  const holes=cards.reduce((a,c)=>a+c.filter(Boolean).length,0);
+  let t;
+  if(lv.type==='read')t='Schede: '+cards.length+' · si leggono dall’alto in basso.';
+  else if(lv.type==='loop')t='Schede in anello: '+cards.length+(lv.fixedSlots?'':' (massimo '+lv.cap+')')+' · schede diverse: '+distinct()+' · fori: '+holes;
+  else if(isFree())t='Schede: '+cards.length+' (massimo '+FREE_MAXCARDS+') · schede diverse: '+distinct()+' · fori: '+holes;
+  else t='Fori: '+holes;
+  $('#chainInfo').textContent=t;
+}
+function updateTools(){
+  if(!lv||!isSlot())return;
+  const n=cards.length;
+  $('#bAdd').disabled=n>=capN();$('#bDup').disabled=sel<0||n>=capN();
+  $('#bUp').disabled=sel<=0;$('#bDown').disabled=sel<0||sel>=n-1;$('#bDel').disabled=sel<0||n<=1;
+}
+function renderChain(){
+  const box=$('#chain');box.innerHTML='';box.style.setProperty('--cs',SZ.cs+'px');box.style.userSelect='none';
+  const edit=lv.type!=='read',slot=isSlot();
+  $('#ctools').hidden=!(slot||lv.sym);
+  ['bAdd','bDup','bUp','bDown','bDel'].forEach(id=>{$('#'+id).hidden=!slot;});
+  $('#symLbl').hidden=!(lv.sym||isFree());$('#symBox').checked=sym;
+  $('#ringNote').hidden=!isRing();
+  $('#chainTitle').textContent=isFree()?'Catena di schede (le tue schede)':'Catena di schede';
+  cards.forEach((c,i)=>{
+    const r=el('div','crow'+(i===sel?' sel':''));r.dataset.i=i;
+    const n=el('button','rn',String(i+1));n.type='button';n.dataset.sel=i;n.setAttribute('aria-label','Seleziona la scheda '+(i+1));
+    r.appendChild(n);
+    const cs=el('div','cells');
+    c.forEach((b,j)=>{
+      const x=el(edit?'button':'div','cell'+(b?' h':'')+(edit?'':' fx'));
+      if(edit)x.type='button';
+      x.dataset.i=i;x.dataset.j=j;
+      if(edit)x.setAttribute('aria-label',cellLabel(i,j));
+      cs.appendChild(x);
+    });
+    r.appendChild(cs);box.appendChild(r);
+  });
+  updateChainInfo();updateTools();kbdSync();
+}
+function applyCell(i,j,val){
+  if(i<0||i>=cards.length)return;
+  let changed=false;
+  const set=jj=>{
+    if(jj<0||jj>=W||cards[i][jj]===val)return;
+    cards[i][jj]=val;changed=true;
+    const c=document.querySelector('#chain .cell[data-i="'+i+'"][data-j="'+jj+'"]');
+    if(c){c.classList.toggle('h',val);c.setAttribute('aria-label',cellLabel(i,jj));}
+  };
+  set(j);if(sym)set(W-1-j);
+  if(sel!==i){sel=i;markSel();}
+  if(changed){sfx.punch(val);invalidate();updateChainInfo();kbdSync();}
+}
+let drag=null;
+function bindChain(){
+  const box=$('#chain');
+  box.addEventListener('pointerdown',e=>{
+    const c=e.target.closest&&e.target.closest('button.cell');
+    if(!c||lv.type==='read')return;
+    const i=+c.dataset.i,j=+c.dataset.j;
+    drag={i,j,x:e.clientX,y:e.clientY,painting:false,val:!cards[i][j]};
+    if(e.pointerType==='mouse'){applyCell(i,j,drag.val);drag.painting=true;}
+  });
+  document.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    if(!drag.painting){
+      const dx=Math.abs(e.clientX-drag.x),dy=Math.abs(e.clientY-drag.y);
+      if(dx>8&&dx>dy){drag.painting=true;applyCell(drag.i,drag.j,drag.val);}else return;
+    }
+    const t=document.elementFromPoint(e.clientX,e.clientY),c=t&&t.closest&&t.closest('button.cell');
+    if(c&&+c.dataset.i===drag.i)applyCell(+c.dataset.i,+c.dataset.j,drag.val);
+  });
+  const end=e=>{
+    if(!drag)return;
+    if(!drag.painting&&e.type==='pointerup')applyCell(drag.i,drag.j,drag.val);
+    drag=null;
+  };
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+  box.addEventListener('click',e=>{
+    const rn=e.target.closest&&e.target.closest('.rn');
+    if(rn){sel=sel===+rn.dataset.sel?-1:+rn.dataset.sel;markSel();return;}
+    const c=e.target.closest&&e.target.closest('button.cell');
+    if(c&&e.detail===0&&lv.type!=='read'){applyCell(+c.dataset.i,+c.dataset.j,!cards[+c.dataset.i][+c.dataset.j]);}
+  });
+  $('#symBox').addEventListener('change',e=>{sym=e.target.checked;});
+  $('#bAdd').addEventListener('click',()=>{
+    if(cards.length>=capN())return;
+    cards.push(new Array(W).fill(false));sel=cards.length-1;renderChain();invalidate();scrollChainEnd();
+  });
+  $('#bDup').addEventListener('click',()=>{
+    if(sel<0||cards.length>=capN())return;
+    cards.push(cards[sel].slice());sel=cards.length-1;renderChain();invalidate();scrollChainEnd();
+  });
+  $('#bUp').addEventListener('click',()=>{
+    if(sel<=0)return;[cards[sel-1],cards[sel]]=[cards[sel],cards[sel-1]];sel--;renderChain();invalidate();
+  });
+  $('#bDown').addEventListener('click',()=>{
+    if(sel<0||sel>=cards.length-1)return;[cards[sel+1],cards[sel]]=[cards[sel],cards[sel+1]];sel++;renderChain();invalidate();
+  });
+  $('#bDel').addEventListener('click',()=>{
+    if(sel<0||cards.length<=1)return;
+    cards.splice(sel,1);sel=Math.min(sel,cards.length-1);renderChain();invalidate();
+  });
+}
+function scrollChainEnd(){
+  const rows=document.querySelectorAll('#chain .crow'),l=rows[rows.length-1];
+  if(l&&l.scrollIntoView)l.scrollIntoView({block:'nearest'});
+}
+
+/* ---------- esercizio libero: configurazione e salvataggio ---------- */
+const FREE_W=[8,12,16,20,24,32,40],FREE_ROWS=[8,12,16,24,32,48,64];
+let fc=[new Array(free.W).fill(false)];
+function loadFree(){
+  try{
+    const o=JSON.parse(store.get('tj_free','null'));
+    if(!o||FREE_W.indexOf(o.W)<0||!Array.isArray(o.cards)||!o.cards.length||o.cards.length>FREE_MAXCARDS)return;
+    const cs=o.cards.map(s=>String(s).split('').slice(0,o.W).map(ch=>ch==='1'));
+    cs.forEach(c=>{while(c.length<o.W)c.push(false);});
+    free.W=o.W;free.ring=!!o.ring;free.rows=FREE_ROWS.indexOf(o.rows)>=0?o.rows:24;fc=cs;
+  }catch(e){}
+}
+function saveFree(){
+  store.set('tj_free',JSON.stringify({W:free.W,ring:free.ring,rows:free.rows,cards:fc.map(rowKey)}));
+}
+function setupFreeCfg(){
+  const sw=$('#fW'),sr=$('#fRows');
+  FREE_W.forEach(n=>sw.appendChild(el('option','',String(n))));
+  FREE_ROWS.forEach(n=>sr.appendChild(el('option','',String(n))));
+  sw.addEventListener('change',()=>{
+    const n=+sw.value;if(FREE_W.indexOf(n)<0)return;
+    free.W=n;fc=fc.map(c=>{const d=c.slice(0,n);while(d.length<n)d.push(false);return d;});
+    saveFree();loadLevel(NEX,true);
+  });
+  $('#fRing').addEventListener('change',e=>{free.ring=e.target.checked;saveFree();syncFreeCfg();renderChain();renderFigs();invalidate();});
+  sr.addEventListener('change',()=>{free.rows=+sr.value;saveFree();renderFigs();invalidate();});
+  $('#fClear').addEventListener('click',()=>{
+    fc=[new Array(free.W).fill(false)];cards=fc;sel=0;saveFree();renderChain();renderFigs();invalidate();
+  });
+  $('#fPng').addEventListener('click',exportPng);
+}
+function syncFreeCfg(){
+  $('#fW').value=String(free.W);$('#fRing').checked=free.ring;$('#fRows').value=String(free.rows);
+  $('#fRowsLbl').hidden=!free.ring;
+}
+function exportPng(){
+  try{
+    if(!woven.length)weaveInstant();
+    const c=document.createElement('canvas');drawFabric(c,woven,W,12,woven.length);
+    c.toBlob(b=>{
+      if(!b)return;
+      const u=URL.createObjectURL(b),a=document.createElement('a');
+      a.href=u;a.download='tessuto-jacquard.png';document.body.appendChild(a);a.click();
+      setTimeout(()=>{URL.revokeObjectURL(u);a.remove();},500);
+    },'image/png');
+  }catch(e){}
+}
+
+/* ---------- perforatrice a tastiera ---------- */
+/* 40 tasti in 4 file da 10, come nelle perforatrici originali; si usa event.code, quindi la posizione fisica
+   del tasto conta, non la lettera stampata (le etichette piccole indicano la posizione su tastiera QWERTY). */
+const KROWS=[
+  [['Digit1','1'],['Digit2','2'],['Digit3','3'],['Digit4','4'],['Digit5','5'],['Digit6','6'],['Digit7','7'],['Digit8','8'],['Digit9','9'],['Digit0','0']],
+  [['KeyQ','Q'],['KeyW','W'],['KeyE','E'],['KeyR','R'],['KeyT','T'],['KeyY','Y'],['KeyU','U'],['KeyI','I'],['KeyO','O'],['KeyP','P']],
+  [['KeyA','A'],['KeyS','S'],['KeyD','D'],['KeyF','F'],['KeyG','G'],['KeyH','H'],['KeyJ','J'],['KeyK','K'],['KeyL','L'],['Semicolon',';']],
+  [['KeyZ','Z'],['KeyX','X'],['KeyC','C'],['KeyV','V'],['KeyB','B'],['KeyN','N'],['KeyM','M'],['Comma',','],['Period','.'],['Slash','/']]
+];
+const KIDX={};let KEYS=[];
+function buildKbd(){
+  const box=$('#kbd');box.innerHTML='';KEYS=[];let n=0;
+  KROWS.forEach(row=>{
+    const r=el('div','kr');
+    row.forEach(k=>{
+      const b=el('button','pk','<span>'+(n+1)+'</span><small>'+k[1]+'</small>');b.type='button';b.dataset.j=n;
+      b.setAttribute('aria-label','Tasto '+(n+1)+' (filo '+(n+1)+')');
+      KIDX[k[0]]=n;KEYS.push(b);r.appendChild(b);n++;
+    });
+    box.appendChild(r);
+  });
+}
+function kbdSync(){
+  if(!KEYS.length||!lv||!isFree())return;
+  const c=cards[sel];
+  KEYS.forEach((b,j)=>{
+    const dis=j>=W,on=!dis&&!!c&&!!c[j];
+    b.classList.toggle('dis',dis);b.classList.toggle('on',on);b.disabled=dis;b.setAttribute('aria-pressed',String(on));
+  });
+  $('#kcap').textContent=(sel>=0&&cards[sel])?'Scheda in perforazione: n. '+(sel+1)+' di '+cards.length+'. Tasti con foro: '+(cards[sel].reduce((a,b,j)=>b?a.concat(j+1):a,[]).join(', ')||'nessuno')+'.':'Seleziona una scheda (tocca il suo numero) o premi Invio per iniziarne una nuova.';
+}
+function pressKey(j){
+  if(!isFree()||j<0||j>=W)return;
+  if(sel<0||sel>=cards.length){sel=cards.length-1;markSel();}
+  const k=KEYS[j];if(k){k.classList.add('flash');setTimeout(()=>k.classList.remove('flash'),120);}
+  applyCell(sel,j,!cards[sel][j]);
+  const row=document.querySelector('#chain .crow[data-i="'+sel+'"]');if(row&&row.scrollIntoView)row.scrollIntoView({block:'nearest'});
+}
+function nextCard(){
+  if(!isFree())return;
+  if(sel<0)sel=cards.length-1;
+  if(sel>=cards.length-1){
+    if(cards.length>=FREE_MAXCARDS){cap('Hai raggiunto il massimo di '+FREE_MAXCARDS+' schede.');return;}
+    cards.push(new Array(W).fill(false));sel=cards.length-1;renderChain();invalidate();sfx.press();
+  }else{sel++;markSel();}
+  const row=document.querySelector('#chain .crow[data-i="'+sel+'"]');if(row&&row.scrollIntoView)row.scrollIntoView({block:'nearest'});
+}
+function prevCard(){
+  if(!isFree())return;
+  if(sel<0)sel=cards.length-1;else if(sel>0)sel--;
+  markSel();
+  const row=document.querySelector('#chain .crow[data-i="'+sel+'"]');if(row&&row.scrollIntoView)row.scrollIntoView({block:'nearest'});
+}
+function clearCard(){
+  if(!isFree()||sel<0)return;
+  cards[sel].fill(false);renderChain();invalidate();
+}
+let kd=null;
+function bindKbd(){
+  buildKbd();
+  const box=$('#kbd');
+  box.addEventListener('pointerdown',e=>{
+    const b=e.target.closest&&e.target.closest('.pk');if(!b||b.disabled)return;
+    kd={j:+b.dataset.j,x:e.clientX,y:e.clientY};
+    if(e.pointerType==='mouse'){e.preventDefault();pressKey(kd.j);kd=null;}
+  });
+  document.addEventListener('pointerup',e=>{
+    if(!kd)return;const k=kd;kd=null;
+    if(Math.abs(e.clientX-k.x)<8&&Math.abs(e.clientY-k.y)<8)pressKey(k.j);
+  });
+  document.addEventListener('pointercancel',()=>{kd=null;});
+  box.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('.pk');
+    if(b&&e.detail===0&&!b.disabled)pressKey(+b.dataset.j);
+  });
+  $('#kNext').addEventListener('click',nextCard);
+  $('#kPrev').addEventListener('click',prevCard);
+  $('#kClr').addEventListener('click',clearCard);
+  document.addEventListener('keydown',e=>{
+    if(view!=='ex'||!lv||!isFree()||!$('#modal').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+    const t=e.target,tag=t&&t.tagName;
+    if(tag==='SELECT'||tag==='INPUT'||tag==='TEXTAREA')return;
+    const onKey=!tag||tag==='BODY'||(t.classList&&t.classList.contains('pk'));
+    if(e.code in KIDX){
+      if(e.repeat){e.preventDefault();return;}
+      e.preventDefault();pressKey(KIDX[e.code]);return;
+    }
+    if(e.code==='Enter'||e.code==='NumpadEnter'){if(onKey){e.preventDefault();if(!e.repeat)nextCard();}}
+    else if(e.code==='Backspace'){if(onKey){e.preventDefault();if(!e.repeat)prevCard();}}
+  });
+}
+
+/* ---------- finestre ---------- */
+let lastFocus=null;
+function openModal(html){
+  lastFocus=document.activeElement;
+  const m=$('#modal'),b=$('#mbox');
+  b.innerHTML='<button class="btn sm close" id="mClose" type="button">Chiudi</button>'+html;
+  m.hidden=false;$('#mClose').addEventListener('click',closeModal);$('#mClose').focus();
+  return b;
+}
+function closeModal(){
+  const m=$('#modal');if(m.hidden)return;
+  m.hidden=true;$('#mbox').innerHTML='';
+  if(lastFocus&&lastFocus.focus)try{lastFocus.focus();}catch(e){}
+}
+function openHelp(){
+  openModal('<h2 id="mTitle">Come si usa</h2>'+
+  '<ul>'+
+  '<li>La pagina ha tre sezioni: <b>Esercizi</b> (16 esercizi numerati più l’esercizio libero), <b>Tutorial</b> (animazioni che spiegano come funziona un telaio e la macchina Jacquard) e <b>Storia</b>.</li>'+
+  '<li>I pulsanti numerati in alto permettono di passare subito a qualsiasi esercizio. Il segno ✓ indica quelli completati.</li>'+
+  '<li>Una <b>scheda</b> è una riga di tessuto. Ogni casella della scheda è un filo d’ordito.</li>'+
+  '<li><b>Foro</b> = filo di ordito sollevato: il filo di trama (cremisi) passa sotto quello di ordito (giallo), quindi si vede il colore dell’ordito (giallo). <b>Casella piena</b> = filo di ordito abbassato: il filo di trama (cremisi) passa sopra quello di ordito (giallo), quindi si vede il colore della trama (cremisi).</li>'+
+  '<li>Per forare tocca o clicca una casella; trascina lungo una scheda per cambiarne molte insieme.</li>'+
+  '<li><b>Passo</b> tesse una riga, <b>Tessi</b> le tesse tutte, <b>Ferma</b> sospende, <b>Riavvolgi</b> cancella il tessuto; la velocità si sceglie accanto ai comandi. <b>Controlla</b> tesse subito tutto e confronta con il campione: le righe sbagliate sono segnate in rosso.</li>'+
+  '<li>Negli esercizi ad anello, <b>+ Scheda</b> aggiunge una scheda vuota, <b>Duplica</b> ne copia una in fondo, <b>Su</b>/<b>Giù</b> la spostano, <b>Elimina</b> la toglie. Seleziona una scheda toccandone il numero.</li>'+
+  '<li><b>Esercizio libero</b>: si sceglie il numero di fili, si compongono le schede e il tessuto si aggiorna subito. La <b>perforatrice a tastiera</b> ha 40 tasti numerati in quattro file: si clicca o si tocca un tasto, oppure si preme il tasto corrispondente sulla tastiera del computer (file 1–0, Q–P, A–;, Z–/). <b>Invio</b> passa alla scheda successiva (la crea, se è l’ultima), <b>Backspace</b> torna alla precedente. Il lavoro è salvato nel browser e il tessuto si può scaricare come immagine PNG.</li>'+
+  '</ul>'+
+  '<h3>Informazioni</h3>'+
+  '<p class="small">Telarium Jacquardianum · Machina N° 020 · BREVETTO MECCANICO 2.1 – 1894 · Un progetto di Officina degli Enigmi. Copyright © 2026 Alessandro Valli. Codice: GNU GPL 3.0 o successiva (GPL-3.0-or-later). Testi didattici: CC BY-SA 4.0. L’app funziona senza connessione, non usa cookie né servizi esterni. Progressi, impostazioni e lavoro libero sono salvati solo in questo browser (localStorage), se disponibile.</p>');
+}
+function openWelcome(){
+  const b=openModal('<h2 id="mTitle">Benvenuto al Telarium</h2>'+
+  '<p>Una <b>macchina Jacquard</b> è un dispositivo che si monta sopra un telaio e permette di tessere disegni complessi: legge <b>schede di cartone perforate</b>, una per ogni riga di tessuto, e in base ai fori decide quali fili d’ordito sollevare. Fu messa a punto a Lione all’inizio dell’Ottocento ed è uno dei primi esempi di macchina comandata da un programma su schede.</p>'+
+  '<p>Qui puoi capire come funziona (<b>Tutorial</b>), leggerne la <b>Storia</b> e fare 16 <b>esercizi</b> di difficoltà crescente, più un esercizio libero per comporre i tuoi disegni. Se è la prima volta, parti dal Tutorial.</p>'+
+  '<div class="row-actions"><button class="btn" id="wTut" type="button">Vai al tutorial</button><button class="btn sec" id="wEx" type="button">Vai agli esercizi</button></div>');
+  const done=()=>{store.set('tj_seen','2');};
+  b.querySelector('#wTut').addEventListener('click',()=>{done();closeModal();setView('tut');});
+  b.querySelector('#wEx').addEventListener('click',()=>{done();closeModal();});
+}
+
+/* ---------- caricamento esercizio ---------- */
+function loadLevel(i,keepFree){
+  cancelRun();demo=false;bare=false;
+  li=clamp(i,0,NEX);lv=LV[li];
+  woven=[];sel=-1;fails=0;choice=-1;pendingEval=false;bad=[];sym=false;
+  if(isFree()){
+    W=free.W;fab=[];cards=fc;sel=Math.min(sel<0?cards.length-1:sel,cards.length-1);
+  }else{
+    W=lv.W;fab=lv.fab;
+    if(lv.type==='read')cards=fab.map(r=>r.slice());
+    else if(lv.type==='punch')cards=fab.map(()=>new Array(W).fill(false));
+    else if(lv.type==='fix'){cards=fab.map(r=>r.slice());lv.errs.forEach(e=>{cards[e[0]][e[1]]=!cards[e[0]][e[1]];});}
+    else{
+      cards=[];const n=lv.start||1;
+      for(let k=0;k<n;k++)cards.push(lv.errs?fab[k].slice():new Array(W).fill(false));
+      if(lv.errs)lv.errs.forEach(e=>{cards[e[0]][e[1]]=!cards[e[0]][e[1]];});
+    }
+    if(lv.type==='read')makeOptions();
+  }
+  store.set('tj_last',li);
+  hideVerdict();cap('');
+  $('#bCheck').hidden=isFree();
+  $('#bCheck').textContent=lv.type==='read'?'Conferma':'Controlla';
+  $('#pKeys').hidden=!isFree();$('#fcfg').hidden=!isFree();
+  $('#legendBox').hidden=false;
+  if(isFree())syncFreeCfg();
+  buildLoom();restLoom();syncStrip();showNext();
+  renderAll();setRunUI();
+  if(isFree())weaveInstant();
+  if(!keepFree)window.scrollTo(0,0);
+}
+function renderAll(){sizes();renderNav();renderInfo();renderChain();renderFigs();drawFigs();updateStatus();}
+function setSpeed(k){
+  speedK=k;store.set('tj_speed',k);
+  [['s','#spS'],['n','#spN'],['f','#spF']].forEach(p=>{$(p[1]).setAttribute('aria-pressed',String(p[0]===k));$(p[1]).classList.toggle('on',p[0]===k);});
+}
+function setSoundBtn(){const b=$('#bSound');b.textContent='Suono: '+(muted?'no':'sì');b.setAttribute('aria-pressed',String(!muted));}
+
+/* ---------- sezioni: esercizi, tutorial, storia ---------- */
+let view='ex',stash=null;
+function stashEx(){
+  if(!lv||demo)return;
+  cancelRun();
+  const v=$('#verdict');
+  stash={li,W,fab,cards:cards.map(c=>c.slice()),sel,sym,choice,options,correctIdx,fails,woven:woven.map(r=>r.slice()),bad:bad.slice(),vh:v.hidden,vc:v.className,vi:v.innerHTML};
+}
+function unstashEx(){
+  demo=false;bare=false;
+  if(!stash){loadLevel(li,true);return;}
+  const s=stash;stash=null;
+  li=s.li;lv=LV[li];W=s.W;fab=s.fab;cards=s.cards;sel=s.sel;sym=s.sym;choice=s.choice;options=s.options;correctIdx=s.correctIdx;fails=s.fails;woven=s.woven;bad=s.bad;
+  if(isFree())fc=cards;
+  pendingEval=false;
+  const v=$('#verdict');v.hidden=s.vh;v.className=s.vc;v.innerHTML=s.vi;
+  const nx=v.querySelector('[data-act=next]');if(nx)nx.addEventListener('click',()=>{if(li<NEX)loadLevel(li+1);});
+  cap('');
+  $('#bCheck').hidden=isFree();$('#bCheck').textContent=lv.type==='read'?'Conferma':'Controlla';
+  $('#pKeys').hidden=!isFree();$('#fcfg').hidden=!isFree();
+  if(isFree())syncFreeCfg();
+  buildLoom();restLoom();syncStrip();showNext();renderAll();setRunUI();
+}
+function setView(v){
+  if(v===view)return;
+  const from=view;
+  cancelRun();
+  if(from==='tut'){tutLeave();unstashEx();}
+  view=v;
+  $('#vEx').hidden=v!=='ex';$('#vTut').hidden=v!=='tut';$('#vHis').hidden=v!=='his';
+  [['ex','#tEx'],['tut','#tTut'],['his','#tHis']].forEach(p=>{$(p[1]).setAttribute('aria-selected',String(p[0]===v));});
+  if(v==='ex')renderAll();
+  else if(v==='tut'){stashEx();tutEnter();}
+  else renderHistory();
+  window.scrollTo(0,0);
+}
+
+/* ---------- tutorial animato ---------- */
+const sleep=ms=>tween(ms,()=>{});
+const LEGEND='<p><span class="sw w"></span><b>Foro</b> = filo di ordito sollevato: il filo di trama (cremisi) passa sotto quello di ordito (giallo), quindi si vede il colore dell’ordito (giallo).</p><p><span class="sw f"></span><b>Casella piena</b> = filo di ordito abbassato: il filo di trama (cremisi) passa sopra quello di ordito (giallo), quindi si vede il colore della trama (cremisi).</p>';
+const PARTS=[
+ {k:'scheda',n:'La scheda',t:'La scheda (detta anche «cartone») è un rettangolo di cartone con una riga di posizioni: in ogni posizione c’è un foro oppure cartone pieno. Una scheda comanda una sola riga di tessuto.'},
+ {k:'aghi',n:'Gli aghi',t:'La scheda viene premuta contro gli aghi, uno per ogni filo comandato. Dove c’è un foro l’ago passa e resta al suo posto; dove c’è cartone pieno l’ago viene spinto indietro.'},
+ {k:'uncini',n:'Gli uncini',t:'Ogni ago comanda un uncino (in italiano tecnico anche «arpino»). Se l’ago è stato respinto l’uncino si sposta e non verrà preso; se l’ago è passato l’uncino resta al suo posto.'},
+ {k:'barra',n:'La barra di sollevamento',t:'La barra sale e solleva soltanto gli uncini rimasti in posizione. Gli uncini spostati restano giù. («Barra di sollevamento» è un nome descrittivo, non il termine tecnico.)'},
+ {k:'funi',n:'Le funi',t:'Ogni uncino è legato a una o più funi che, attraverso i licci (le maglie in cui passa ciascun filo), sollevano il filo di ordito. Un peso in fondo a ogni fune lo riporta giù quando la barra scende.'},
+ {k:'ordito',n:'I fili d’ordito',t:'I fili sollevati e quelli rimasti giù formano il «passo», lo spazio in cui passa la navetta. L’ordito è giallo: il filo sollevato è sempre lo stesso giallo del filo abbassato.'},
+ {k:'trama',n:'La trama',t:'La navetta porta il filo di trama (cremisi): passa sotto i fili sollevati e sopra quelli abbassati. Poi il pettine spinge la trama contro il tessuto già fatto.'},
+ {k:'tessuto',n:'Il tessuto',t:'La riga appena tessuta si aggiunge alle precedenti. Poi la scheda successiva della catena prende il posto della prima e il ciclo ricomincia.'}
+];
+const TUT=[
+ {n:'Ordito e trama',html:
+  '<h2>1 · Ordito e trama</h2>'+
+  '<p>Un tessuto nasce dall’intreccio di due famiglie di fili. I fili tesi nel senso della lunghezza, fissati al telaio, formano l’<b>ordito</b>; il filo che li attraversa da un lato all’altro è la <b>trama</b>. Ogni passaggio della trama è una «riga» di tessuto. Nell’app l’ordito è <b>giallo</b> e la trama è <b>cremisi</b>.</p>'+
+  '<p>Per intrecciarli, a ogni riga una parte dei fili d’ordito viene <b>sollevata</b> e il resto resta <b>abbassato</b>: la trama passa sotto i fili sollevati e sopra quelli abbassati. Nella figura i fili si alternano uno sì e uno no (è la «tela», l’intreccio più semplice): dove il filo giallo sta sopra, si vede il giallo; dove sta sotto, la trama cremisi passa sopra e si vede il cremisi.</p>'+
+  '<p class="small">Fonte per la terminologia: Encyclopaedia Britannica, «The weaving process» (warp = ordito, weft/filling = trama, pick = singolo passaggio di trama).</p>'},
+ {n:'Il ciclo del telaio',html:
+  '<h2>2 · Il ciclo del telaio</h2>'+
+  '<p>Qualunque telaio ripete tre operazioni, che Britannica chiama «operazioni primarie»: <b>apertura del passo</b> (l’ordito si separa in due strati e si forma uno spazio, il «passo»), <b>inserzione della trama</b> (la navetta porta il filo attraverso il passo) e <b>battuta</b> (il pettine spinge la trama contro il tessuto già formato). Poi i fili cambiano posizione e il ciclo ricomincia.</p>'+
+  '<p>Nella figura, uno schema frontale semplificato, a ogni giro si sollevano alternativamente i fili dispari e quelli pari. In un telaio semplice i fili da sollevare sono in pochi gruppi fissi: per questo si ottengono solo intrecci semplici e disegni molto regolari.</p>'},
+ {n:'Il problema del disegno',html:
+  '<h2>3 · Il problema del disegno</h2>'+
+  '<p>Per tessere un disegno (un rombo, un fiore) ogni riga richiede un insieme diverso di fili sollevati: il filo n. 3 deve salire in una riga e non nella successiva. Nel telaio da disegno, molto più antico della macchina Jacquard, la scelta era fatta a mano: un secondo operatore (in inglese <i>drawboy</i>) tirava le cordicelle dei fili da sollevare, riga dopo riga.</p>'+
+  '<p>L’idea di Bouchon, Falcon, Vaucanson e infine Jacquard fu di <b>registrare la scelta dei fili su un supporto che la macchina può leggere</b>: carta o cartoni perforati, una scheda per riga. Nella figura la scheda n. k (a sinistra) decide quali fili salgono nella riga k del tessuto (a destra).</p>'+
+  '<p class="small">Fonti: Wikipedia, voci «Drawloom» e «Jacquard machine».</p>'},
+ {n:'La macchina Jacquard',html:null},
+ {n:'Dalla scheda al tessuto',html:null},
+ {n:'Dalle schede ai computer',html:
+  '<h2>6 · Dalle schede ai computer</h2>'+
+  '<p>Una scheda forata è un’informazione in forma di «sì/no» per ogni posizione: foro o non foro. Questa idea uscì dalle fabbriche di seta. Charles Babbage, che conosceva le macchine Jacquard, previde schede perforate per la sua Macchina analitica. Nel 1843 Ada Lovelace, nelle note alla traduzione di un articolo di Menabrea, scrisse: «possiamo dire con molta proprietà che la Macchina analitica tesse schemi algebrici, proprio come il telaio di Jacquard tesse fiori e foglie» (nostra traduzione dall’inglese).</p>'+
+  '<p>Per il censimento statunitense del 1890 Herman Hollerith usò schede perforate in una macchina tabulatrice: i dati erano registrati dalla presenza o assenza di un foro in una posizione precisa. Nel 1924 la sua linea di imprese, dopo fusioni, prese il nome International Business Machines (IBM).</p>'+
+  '<p>La sezione <b>Storia</b> raccoglie le date e le fonti.</p>'}
+];
+let tutScene=0,tutBuilt=false;
+function tutBuild(){
+  const v=$('#vTut');
+  v.innerHTML='<section class="panel"><div class="scenes" id="scenes" role="group" aria-label="Scene del tutorial"></div></section>'+
+   '<div class="tutgrid"><section class="panel tutbox" id="tutText"></section>'+
+   '<div id="tutRight"><section class="panel" id="tutAnim"><div id="tutSlot"></div><div class="row-actions" id="tutCtl"></div></section></div></div>'+
+   '<div class="row-actions" style="justify-content:center"><button class="btn sec" id="tutPrev" type="button">‹ Scena precedente</button><button class="btn" id="tutNext" type="button">Scena successiva ›</button></div>';
+  const sc=$('#scenes');
+  TUT.forEach((t,i)=>{const b=el('button','exb',String(i+1));b.type='button';b.dataset.sc=i;b.setAttribute('aria-label','Scena '+(i+1)+': '+t.n);b.title=t.n;sc.appendChild(b);});
+  sc.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.exb');if(b)tutShow(+b.dataset.sc);});
+  $('#tutPrev').addEventListener('click',()=>tutShow(tutScene-1));
+  $('#tutNext').addEventListener('click',()=>tutShow(tutScene+1));
+  $('#tutText').addEventListener('click',e=>{
+    const li2=e.target.closest&&e.target.closest('[data-part]');if(li2)tutPart(+li2.dataset.part);
+    const g=e.target.closest&&e.target.closest('[data-go]');if(g){const x=+g.dataset.go;setView('ex');if(x>=0)loadLevel(x);}
+  });
+  tutBuilt=true;
+}
+function tutStop(){
+  runTok++;running=false;
+  const L=$('#pLoom'),pp=$('#pPrev');
+  if(L.parentNode&&L.parentNode.id==='tutSlot')pp.parentNode.insertBefore(L,pp);
+  $('#loomTitle').textContent='Il telaio';
+  quiet=false;
+}
+function tutEnter(){if(!tutBuilt)tutBuild();tutShow(tutScene);}
+function tutLeave(){tutStop();demo=false;bare=false;}
+function tbtn(label,fn,cls){const b=el('button','btn '+(cls||'sec')+' sm',label);b.type='button';b.addEventListener('click',fn);$('#tutCtl').appendChild(b);return b;}
+function tutShow(n){
+  tutStop();
+  tutScene=clamp(n,0,TUT.length-1);
+  const sc=TUT[tutScene];
+  document.querySelectorAll('#scenes .exb').forEach(b=>{b.classList.toggle('cur',+b.dataset.sc===tutScene);if(+b.dataset.sc===tutScene)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+  $('#tutPrev').disabled=tutScene===0;$('#tutNext').disabled=tutScene===TUT.length-1;
+  $('#tutSlot').innerHTML='';$('#tutCtl').innerHTML='';$('#tutAnim').hidden=false;
+  const T=$('#tutText');
+  if(tutScene===0){T.innerHTML=sc.html;tutWeave();}
+  else if(tutScene===1){T.innerHTML=sc.html;tutCycle();}
+  else if(tutScene===2){T.innerHTML=sc.html;tutPattern();}
+  else if(tutScene===3)tutMachine();
+  else if(tutScene===4)tutCards();
+  else{T.innerHTML=sc.html+'<div class="row-actions"><button class="btn" data-go="0" type="button">Vai agli esercizi</button><button class="btn sec" id="tutHis" type="button">Leggi la storia</button></div>';
+    $('#tutAnim').hidden=true;const h=$('#tutHis');if(h)h.addEventListener('click',()=>setView('his'));}
+}
+function tutLoom(cfg){
+  demo=true;bare=!!cfg.bare;
+  lv={type:cfg.ring?'loop':'read',id:0,fixedSlots:true};
+  W=cfg.W;cards=cfg.cards.map(r=>r.slice());
+  fab=[];for(let k=0;k<cfg.rows;k++)fab.push(cards[cfg.ring?k%cards.length:k]);
+  woven=[];sel=-1;
+  $('#tutSlot').appendChild($('#pLoom'));
+  $('#loomTitle').textContent='Il telaio (schema semplificato)';
+  buildLoom();setBare(bare);restLoom();syncStrip();showNext();cap('');
+}
+async function tutPlayLoop(){
+  const tok=runTok;
+  while(tok===runTok){
+    woven=[];restLoom();syncStrip();showNext();
+    for(let k=0;k<fab.length;k++){
+      const ok=await animateRow(cardFor(k),k);if(!ok||tok!==runTok)return;
+    }
+    if(!await sleep(1800))return;
+  }
+}
+async function tutPlayOnce(){
+  const tok=runTok;if(woven.length>=fab.length){woven=[];restLoom();syncStrip();showNext();}
+  while(woven.length<fab.length){const ok=await animateRow(cardFor(woven.length),woven.length);if(!ok||tok!==runTok)return;}
+}
+function tutResetLoom(){runTok++;woven=[];restLoom();syncStrip();showNext();hlBand(null);cap('');}
+
+/* scena 1: tela, disegnata riga per riga */
+function tutWeave(){
+  $('#tutSlot').innerHTML='<div class="tcanvas"><canvas id="tcv"></canvas></div><p class="small" id="tcap" aria-live="polite" style="min-height:3em"></p>'+
+    '<p class="small"><span class="sw w"></span>ordito (giallo, verticale) · <span class="sw f"></span>trama (cremisi, orizzontale)</p>';
+  const rows=P(12,12,(x,y)=>(x+y)%2===0),cv=$('#tcv'),tc=$('#tcap'),tok=runTok;
+  quiet=true;
+  (async()=>{
+    while(tok===runTok){
+      const shown=[];drawFabric(cv,shown,12,24,12);
+      for(let y=0;y<12;y++){
+        shown.push(rows[y]);drawFabric(cv,shown,12,24,12);
+        tc.textContent='Riga '+(y+1)+': sono sollevati i fili '+(y%2===0?'1, 3, 5, 7, 9, 11':'2, 4, 6, 8, 10, 12')+'. Quelli sollevati passano sopra la trama (si vede il giallo), gli altri sotto (si vede il cremisi).';
+        if(!await sleep(900))return;
+      }
+      if(!await sleep(2000))return;
+    }
+  })();
+  tbtn('Riavvia',()=>tutShow(0));
+}
+/* scena 2: ciclo del telaio senza schede (fili pari/dispari) */
+function tutCycle(){
+  const a=[true,false,true,false,true,false],b=a.map(x=>!x);
+  tutLoom({W:6,cards:[a,b],rows:6,ring:true,bare:true});
+  quiet=true;tutPlayLoop();
+  tbtn('Riavvia',()=>tutShow(1));
+}
+/* scena 3: schede a sinistra, tessuto a destra */
+function drawCardsCv(cv,rows,w,cell,cur){
+  const dpr=Math.min(window.devicePixelRatio||1,2),R=rows.length;
+  cv.width=Math.round(w*cell*dpr);cv.height=Math.round(R*cell*dpr);cv.style.width=(w*cell)+'px';cv.style.height=(R*cell)+'px';
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  g.fillStyle='#1c2127';g.fillRect(0,0,w*cell,R*cell);
+  rows.forEach((r,y)=>{
+    g.fillStyle='#efe0b8';g.fillRect(1,y*cell+1,w*cell-2,cell-2);
+    g.fillStyle='#150e08';
+    r.forEach((b,x)=>{if(b){g.beginPath();g.arc(x*cell+cell/2,y*cell+cell/2,cell*.3,0,7);g.fill();}});
+  });
+  if(cur>=0){g.strokeStyle='#fff3b0';g.lineWidth=3;g.strokeRect(1.5,cur*cell+1.5,w*cell-3,cell-3);}
+}
+function tutPattern(){
+  const rows=LV[3].fab,w=9,cell=26,slot=$('#tutSlot');
+  slot.innerHTML='<div class="tcanvas" style="gap:18px;align-items:flex-start"><figure style="margin:0;text-align:center"><canvas id="tc1"></canvas><figcaption class="small" style="color:#c9d1d9">schede</figcaption></figure><figure style="margin:0;text-align:center"><canvas id="tc2"></canvas><figcaption class="small" style="color:#c9d1d9">tessuto</figcaption></figure></div><p class="small" id="tcap" aria-live="polite" style="min-height:3em"></p>';
+  const c1=$('#tc1'),c2=$('#tc2'),tc=$('#tcap'),tok=runTok;quiet=true;
+  (async()=>{
+    while(tok===runTok){
+      drawCardsCv(c1,rows,w,cell,-1);drawFabric(c2,[],w,cell,rows.length);
+      for(let y=0;y<rows.length;y++){
+        drawCardsCv(c1,rows,w,cell,y);drawFabric(c2,rows.slice(0,y+1),w,cell,rows.length);
+        const h=rows[y].reduce((a,b,x)=>b?a.concat(x+1):a,[]);
+        tc.textContent='Scheda n. '+(y+1)+': fori nelle posizioni '+h.join(', ')+'. Quei fili salgono, tutti gli altri restano giù.';
+        if(!await sleep(1100))return;
+      }
+      if(!await sleep(2200))return;
+    }
+  })();
+  tbtn('Riavvia',()=>tutShow(2));
+}
+/* scena 4: la macchina, parte per parte */
+function tutMachine(){
+  $('#tutText').innerHTML='<h2>4 · La macchina Jacquard</h2>'+
+   '<p>La macchina Jacquard <b>non è un telaio</b>: è un dispositivo che si monta sopra un telaio e comanda i fili d’ordito uno per uno (le fonti consultate la descrivono come un’«attachment» o un «device fitted to a loom»). Le istruzioni stanno su schede perforate legate in catena: a ogni passaggio di trama si presenta la scheda successiva. In un telaio Jacquard manuale del Museo Didattico della Seta di Como (ultimo quarto dell’Ottocento) la scheda è detta «cartone» e contiene «le informazioni per una trama».</p>'+
+   '<p><b>Le parti</b> (tocca una voce per evidenziarla sul telaio):</p><ol class="partlist" id="partlist">'+PARTS.map((p,i)=>'<li data-part="'+i+'" tabindex="0">'+p.n+'</li>').join('')+'</ol>'+
+   '<p>I pulsanti sotto il telaio mostrano una presentazione guidata o una riga alla volta.</p>'+
+   '<p class="small">Semplificazioni: nella macchina reale gli aghi sono orizzontali e un cilindro porta la scheda davanti agli aghi; qui sono verticali per leggere meglio lo schema. Il numero di uncini è fisso (esempio da Wikipedia: 400 uncini con quattro fili ciascuno comandano 1.600 fili d’ordito). Fonti: Britannica («Jacquard attachment»), Wikipedia («Jacquard machine»), scheda di catalogo Lombardia Beni Culturali (telaio Jacquard, Como).</p>';
+  const rows=P(6,6,(x,y)=>Math.abs(x-2.5)+Math.abs(y-2.5)<=3).map(r=>r);
+  tutLoom({W:6,cards:rows,rows:6,ring:false,bare:false});
+  cap('Premi «Presentazione guidata» o «Una riga».');
+  const pl=$('#partlist');pl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('[data-part]');if(t){e.preventDefault();tutPart(+t.dataset.part);}}});
+  tbtn('Presentazione guidata',tutGuided,'');
+  tbtn('Una riga',async()=>{if(running)return;runTok++;hlBand(null);running=true;const tok=runTok;await animateRow(cardFor(woven.length>=fab.length?0:woven.length),woven.length>=fab.length?0:woven.length);if(tok===runTok)running=false;});
+  tbtn('Tessi tutto',()=>{runTok++;hlBand(null);tutPlayOnce();});
+  tbtn('Riavvolgi',tutResetLoom);
+}
+function tutPart(i){
+  runTok++;running=false;
+  if(woven.length&&woven.length<fab.length){/* lascia lo stato */}
+  restLoom();syncStrip();
+  if(woven.length>=fab.length){woven=[];syncStrip();}
+  showNext();
+  const p=PARTS[i];hlBand(p.k);cap(p.t);
+  document.querySelectorAll('#partlist li').forEach((l,j)=>l.classList.toggle('cur',j===i));
+}
+async function tutGuided(){
+  runTok++;const tok=runTok;woven=[];restLoom();syncStrip();showNext();
+  for(let i=0;i<PARTS.length;i++){
+    tutPartKeep(i);if(!await sleep(3800))return;
+  }
+  hlBand(null);document.querySelectorAll('#partlist li').forEach(l=>l.classList.remove('cur'));
+  await animateRow(cardFor(0),0);
+  if(tok===runTok)cap('Ecco una riga completa. Premi «Tessi tutto» per vedere le altre.');
+}
+function tutPartKeep(i){const p=PARTS[i];hlBand(p.k);cap(p.t);document.querySelectorAll('#partlist li').forEach((l,j)=>l.classList.toggle('cur',j===i));}
+/* scena 5: dalla scheda al tessuto, anello di schede */
+function tutCards(){
+  $('#tutText').innerHTML='<h2>5 · Dalla scheda al tessuto</h2>'+
+   '<p>Ogni posizione della scheda corrisponde a un filo d’ordito. Il telaio legge così:</p><div class="quote">'+LEGEND+'</div>'+
+   '<p>Le schede sono legate in <b>catena</b>: finita l’ultima si può chiudere la catena ad <b>anello</b>, così il disegno si ripete finché si vuole. Nella figura tre schede diverse formano un anello e producono nove righe di tessuto: le schede si riusano. Meno schede diverse significa meno schede da perforare: negli esercizi ad anello è questo il «risparmio» che puoi cercare.</p>'+
+   '<p>Ora tocca a te: l’esercizio 1 chiede di leggere schede già perforate, il 5 di perforarne.</p>'+
+   '<div class="row-actions"><button class="btn" data-go="0" type="button">Esercizio 1</button><button class="btn sec" data-go="4" type="button">Esercizio 5</button><button class="btn sec" data-go="16" type="button">Esercizio libero</button></div>';
+  const c=[[true,true,false,false,true,true],[false,true,true,false,false,true],[false,false,true,true,false,false]];
+  tutLoom({W:6,cards:c,rows:9,ring:true,bare:false});
+  cap('Premi «Tessi tutto»: le schede dell’anello si ripetono.');
+  tbtn('Tessi tutto',()=>{runTok++;hlBand(null);tutPlayOnce();},'');
+  tbtn('Una riga',async()=>{if(running)return;runTok++;running=true;const tok=runTok;if(woven.length>=fab.length){woven=[];restLoom();syncStrip();showNext();}await animateRow(cardFor(woven.length),woven.length);if(tok===runTok)running=false;});
+  tbtn('Riavvolgi',tutResetLoom);
+}
+
+/* ---------- storia ---------- */
+function renderHistory(){
+  const v=$('#vHis');if(v.dataset.done)return;v.dataset.done='1';
+  v.innerHTML='<section class="panel his">'+
+  '<h2>Storia della macchina Jacquard</h2>'+
+  '<h3>Che cos’è, in breve</h3>'+
+  '<p>La macchina Jacquard è un dispositivo che si monta sopra un telaio e permette di tessere disegni complessi (broccati, damaschi, matelassé) controllando i fili d’ordito uno per uno. Le istruzioni sono su <b>schede perforate</b>, legate in una catena continua; ogni scheda corrisponde a una riga di disegno. Il telaio con la macchina montata si chiama telaio Jacquard. Il tutorial mostra come funziona.</p>'+
+  '<h3>Prima di Jacquard: il telaio da disegno</h3>'+
+  '<p>Per i tessuti a disegno si usava il telaio da disegno (<i>drawloom</i>), in cui un «arnese di figura» comanda ogni filo separatamente. Servivano due persone: il tessitore e un assistente (<i>drawboy</i>) che tirava le cordicelle dei fili da sollevare. È un telaio molto antico: Wikipedia riporta tessuti da telaio da disegno già verso il 400 a.C. nello Stato di Chu (Cina), ma nella stessa voce altre date risultano incoerenti, quindi le origini restano incerte.</p>'+
+  '<p class="doubt">Tradizione non verificata: la voce Wikipedia «Jacquard machine» attribuisce a un tessitore calabrese detto «Jean le Calabrais» un prototipo di telaio di tipo Jacquard nella seconda metà del Quattrocento, chiamato a Lione da Luigi XI. L’ho trovata solo in quella fonte e non l’ho potuta confermare altrove.</p>'+
+  '<h3>Cronologia</h3>'+
+  '<ul class="tl">'+
+  '<li><b>1725</b> · Basile Bouchon applica al telaio da disegno un nastro di carta perforata che sceglie i fili da sollevare.</li>'+
+  '<li><b>1728</b> · Jean-Baptiste Falcon sostituisce il nastro con singole schede di cartone legate fra loro e con un prisma quadrato.</li>'+
+  '<li><b>1740 circa</b> · Jacques de Vaucanson propone un telaio con un «barilotto» (cilindro) forato e una doppia fila di aghi. Le fonti indicano date diverse, tra il 1740 e il 1750 circa.</li>'+
+  '<li><b>7 luglio 1752</b> · Nasce a Lione Joseph-Marie Jacquard.</li>'+
+  '<li><b>1801</b> · Jacquard riceve una medaglia di bronzo all’esposizione di Parigi per un telaio da disegno migliorato.</li>'+
+  '<li><b>1804</b> · Data indicata da Wikipedia per il brevetto; secondo Britannica il dispositivo viene presentato tra il 1804 e il 1805. La sua macchina aveva otto file di aghi e quattro lati del cilindro interamente forati, e combinava elementi di invenzioni precedenti con proprie novità.</li>'+
+  '<li><b>1806</b> · Secondo Britannica il telaio è dichiarato di pubblica proprietà; Jacquard riceve una pensione e un compenso per ogni macchina. Alcuni tessitori, preoccupati per il lavoro, bruciano le macchine e lo aggrediscono.</li>'+
+  '<li><b>1812</b> · Secondo Britannica in Francia sono in uso circa 11.000 telai Jacquard.</li>'+
+  '<li><b>1819</b> · Jacquard riceve la medaglia d’oro e la Legion d’onore (Britannica).</li>'+
+  '<li><b>7 agosto 1834</b> · Muore a Oullins, presso Lione.</li>'+
+  '<li><b>1839</b> · Data di un ritratto di Jacquard in seta, creato partendo da un’immagine di Claude Bonnefond e pubblicato da Didier Petit &amp; Cie (scheda del Science Museum Group, che dice «si ritiene tessuto su un telaio Jacquard»).</li>'+
+  '<li><b>Dal 1834 circa</b> · Charles Babbage, influenzato dalle macchine Jacquard, progetta la Macchina analitica con schede perforate per memorizzare il programma.</li>'+
+  '<li><b>1843</b> · Ada Lovelace, nelle note alla traduzione dell’articolo di Menabrea sulla Macchina analitica: «possiamo dire con molta proprietà che la Macchina analitica tesse schemi algebrici, proprio come il telaio di Jacquard tesse fiori e foglie» (nostra traduzione dall’inglese).</li>'+
+  '<li><b>1884–1890</b> · Herman Hollerith deposita nel 1884 la domanda di brevetto «Art of Compiling Statistics» (concesso l’8 gennaio 1889); le sue macchine tabulatrici a schede perforate sono usate per il censimento statunitense del 1890. Nel 1924 l’azienda risultante dalle fusioni della sua si chiama IBM.</li>'+
+  '</ul>'+
+  '<h3>Un telaio Jacquard in Italia</h3>'+
+  '<p>Un telaio Jacquard manuale, datato all’ultimo quarto dell’Ottocento, è conservato al Museo Didattico della Seta di Como. La scheda di catalogo (Lombardia Beni Culturali) dice che la macchina «legge cartoni forati» e che «ogni cartone contiene informazioni per una trama».</p>'+
+  '<h3>Che cosa semplifica questa app</h3>'+
+  '<p>Il tessuto è «ideale», a due colori: giallo dove il filo d’ordito sta sopra, cremisi dove sta la trama. Un tessuto reale dipende anche dalla legatura, cioè dal modo in cui i fili si intrecciano. Il telaio disegnato è uno schema: nella macchina reale gli aghi sono orizzontali, le schede sono portate da un cilindro, e ogni uncino può comandare più fili.</p>'+
+  '<h3>Fonti consultate</h3>'+
+  '<p class="srcs">Encyclopaedia Britannica (voce Joseph-Marie Jacquard; «The weaving process»; «Jacquard attachment»); Wikipedia (voci Jacquard machine, Drawloom, Herman Hollerith, Basile Bouchon, Jacques de Vaucanson); Science Museum Group (modello del telaio di Falcon, ritratto tessuto di Jacquard, Analytical Engine); Lombardia Beni Culturali (scheda del telaio Jacquard, Museo Didattico della Seta, Como); Grace’s Guide; History Today; H. Bruderer, blog CACM «Charles Babbage and the Loom»; testo delle Note di Ada Lovelace (Yale CS). Sono tutte fonti secondarie o terziarie: non sono stati consultati il brevetto originale né l’edizione originale delle Note. Le date sono riportate con le incertezze indicate dalle fonti; dove le fonti divergono lo si dice.</p>'+
+  '</section>';
+}
+
+/* ---------- avvio ---------- */
+function init(){
+  loadFree();setupFreeCfg();bindChain();bindKbd();
+  $('#tEx').addEventListener('click',()=>setView('ex'));
+  $('#tTut').addEventListener('click',()=>setView('tut'));
+  $('#tHis').addEventListener('click',()=>setView('his'));
+  $('#tHelp').addEventListener('click',openHelp);
+  $('#bSound').addEventListener('click',()=>{muted=!muted;store.set('tj_snd',muted?'0':'1');setSoundBtn();if(!muted)sfx.done();});
+  $('#exnav').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.exb');if(b)loadLevel(+b.dataset.ex);});
+  $('#bPrev').addEventListener('click',()=>loadLevel(li-1));
+  $('#bNext').addEventListener('click',()=>loadLevel(li+1));
+  $('#bHint').addEventListener('click',()=>{
+    const h=$('#hintBox');
+    h.textContent=isFree()?'Idee: perfora una sola scheda e duplicala più volte; attiva la simmetria per ottenere motivi speculari; chiudi la catena ad anello e scegli quante righe tessere; prova una scheda tutta forata e una tutta piena in alternanza per fare strisce.':lv.hint;
+    h.hidden=!h.hidden;
+  });
+  $('#bRewind').addEventListener('click',rewind);
+  $('#bStep').addEventListener('click',stepOne);
+  $('#bPlay').addEventListener('click',playAll);
+  $('#spS').addEventListener('click',()=>setSpeed('s'));
+  $('#spN').addEventListener('click',()=>setSpeed('n'));
+  $('#spF').addEventListener('click',()=>setSpeed('f'));
+  $('#bCheck').addEventListener('click',()=>{
+    if(running||isFree())return;
+    if(lv.type==='read'){
+      if(choice<0){showVerdict(false,'<div>Scegli prima uno dei tre tessuti.</div>');return;}
+      if(woven.length>=totalRows()){evaluate();}
+      else{pendingEval=true;hideVerdict();playAll();}
+    }else{weaveInstant();evaluate();}
+  });
+  $('#figs').addEventListener('click',e=>{
+    const o=e.target.closest&&e.target.closest('.opt');if(!o)return;
+    choice=+o.dataset.i;
+    document.querySelectorAll('#figs .opt').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.i===choice)));
+    hideVerdict();sfx.punch(true);
+  });
+  $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+  let rt=null;
+  window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(lv&&view==='ex'&&!demo){renderAll();}},150);});
+  setSpeed(speedK);setSoundBtn();
+  let last=parseInt(store.get('tj_last','0'),10);if(isNaN(last)||last<0||last>NEX)last=0;
+  loadLevel(last,true);
+  if(store.get('tj_seen','0')!=='2')openWelcome();
+}
+init();
+/*__TEST_HOOK__*/
+})();
+</script>
+</body>
+</html>
