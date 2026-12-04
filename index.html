@@ -1295,7 +1295,7 @@ const TUT=[
  {n:'Il problema del disegno',html:
   '<h2>3 · Il problema del disegno</h2>'+
   '<p>Per tessere un disegno (un rombo, un fiore) ogni riga richiede un insieme diverso di fili sollevati: il filo n. 3 deve salire in una riga e non nella successiva. Nel telaio da disegno, molto più antico della macchina Jacquard, la scelta era fatta a mano: un secondo operatore (in inglese <i>drawboy</i>) tirava le cordicelle dei fili da sollevare, riga dopo riga.</p>'+
-  '<p>L’idea di Bouchon, Falcon, Vaucanson e infine Jacquard fu di <b>registrare la scelta dei fili su un supporto che la macchina può leggere</b>: carta o cartoni perforati, una scheda per riga. Nella figura la scheda n. k (a sinistra) decide quali fili salgono nella riga k del tessuto (a destra).</p>'+
+  '<p>L’idea di Bouchon, Falcon, Vaucanson e infine Jacquard fu di <b>registrare la scelta dei fili su un supporto che la macchina può leggere</b>: carta o cartoni perforati, una scheda per riga. Nella figura la scheda n. <i>k</i> (a sinistra) decide quali fili salgono nella riga <i>k</i> del tessuto (a destra).</p>'+
   '<p class="small">Fonti: Wikipedia, voci «Drawloom» e «Jacquard machine».</p>'},
  {n:'La macchina Jacquard',html:null},
  {n:'Dalla scheda al tessuto',html:null},
@@ -1435,7 +1435,7 @@ function tutPattern(){
 /* scena 4: la macchina, parte per parte */
 function tutMachine(){
   $('#tutText').innerHTML='<h2>4 · La macchina Jacquard</h2>'+
-   '<p>La macchina Jacquard <b>non è un telaio</b>: è un dispositivo che si monta sopra un telaio e comanda i fili d’ordito uno per uno (le fonti consultate la descrivono come un’«attachment» o un «device fitted to a loom»). Le istruzioni stanno su schede perforate legate in catena: a ogni passaggio di trama si presenta la scheda successiva. In un telaio Jacquard manuale del Museo Didattico della Seta di Como (ultimo quarto dell’Ottocento) la scheda è detta «cartone» e contiene «le informazioni per una trama».</p>'+
+   '<p>La macchina Jacquard <b>non è un telaio</b>: è un dispositivo che si monta sopra un telaio («attachment») e comanda i fili d’ordito uno per uno. Le istruzioni stanno su schede perforate legate in catena: a ogni passaggio di trama si presenta la scheda successiva. In un telaio Jacquard manuale del Museo Didattico della Seta di Como (ultimo quarto dell’Ottocento) la scheda è detta «cartone» e contiene «le informazioni per una trama».</p>'+
    '<p><b>Le parti</b> (tocca una voce per evidenziarla sul telaio):</p><ol class="partlist" id="partlist">'+PARTS.map((p,i)=>'<li data-part="'+i+'" tabindex="0">'+p.n+'</li>').join('')+'</ol>'+
    '<p>I pulsanti sotto il telaio mostrano una presentazione guidata o una riga alla volta.</p>'+
    '<p class="small">Semplificazioni: nella macchina reale gli aghi sono orizzontali e un cilindro porta la scheda davanti agli aghi; qui sono verticali per leggere meglio lo schema. Il numero di uncini è fisso (esempio da Wikipedia: 400 uncini con quattro fili ciascuno comandano 1.600 fili d’ordito). Fonti: Britannica («Jacquard attachment»), Wikipedia («Jacquard machine»), scheda di catalogo Lombardia Beni Culturali (telaio Jacquard, Como).</p>';
