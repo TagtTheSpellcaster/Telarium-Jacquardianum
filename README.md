@@ -4,6 +4,8 @@ Un progetto di Officina degli Enigmi · Machina N° 020 · BREVETTO MECCANICO 2.
 
 App didattica in un unico file HTML, da collegare al museo interattivo del calcolo «Calcolatorium». Spiega che cos'è una macchina Jacquard e come funziona un telaio, racconta la storia delle schede perforate e propone 16 esercizi più un esercizio libero. Pensata per scuole medie e superiori (da 10 anni), solo in italiano.
 
+[Puoi usarla qui](https://tagtthespellcaster.github.io/Telarium-Jacquardianum/)
+
 ## Struttura
 
 - **Esercizi**: 16 esercizi numerati in 4 fasi (Leggere, Perforare, Ripetere, Maestro tessitore), sempre tutti accessibili dalla barra dei numeri; ✓ segna quelli completati. Più l'**Esercizio libero**.
